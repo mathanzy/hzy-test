@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平面图形面积 · 微积分实验室</title>
+<style>
+:root{--ink:#183b46;--muted:#627b7d;--paper:#f5f5ef;--line:#d7e1dc;--teal:#087e83;--orange:#d77b40}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1340px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(26px,4vw,42px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0}p{margin:6px 0;color:var(--muted)}a{color:var(--teal)}.eyebrow,.tag{font-size:12px;letter-spacing:2px;color:var(--teal);font-weight:700}.tabs,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.tabs button{text-align:left;padding:13px}.tabs small{display:block;opacity:.8}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:white;padding:8px 10px}button{cursor:pointer}button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}label{display:block;margin-top:14px;font-weight:600}select,input[type=range],input[type=number]{width:100%}input[type=range]{accent-color:var(--teal)}output{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plots{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin:15px 0}.plot{border:1px solid var(--line);border-radius:12px;background:#fafbf8;overflow:hidden;min-width:0}.plot h3{padding:10px 13px;border-bottom:1px solid var(--line)}svg{display:block;width:100%;height:auto}.caption{font-size:12px;padding:8px 12px;color:var(--muted)}.formula{background:#f1f6f3;border-left:3px solid var(--teal);padding:13px 15px;overflow-x:auto;margin:10px 0}.formula math{font-size:clamp(18px,2.2vw,25px);min-width:max-content}.formula small{display:block;color:var(--muted);margin-bottom:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#f0f6f4;border-radius:10px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:clamp(17px,2.6vw,27px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{font-size:13px}.error{color:#a33427;font-size:13px}.legend{display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:5px}footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:950px){.layout{grid-template-columns:1fr}}@media(max-width:620px){main{padding:12px}.plots,.tabs{grid-template-columns:1fr}.tabs{gap:5px}.panel{padding:12px}.steps button{padding:7px 3px;font-size:12px}.metric{padding:7px}.formula{padding:10px}}
+</style></head><body><main><header><a href="./index.html" id="home">← 返回工具箱</a><div class="eyebrow">CALCULUS LAB / 06 · AREA</div><h1>定积分的应用 · 平面图形面积</h1><p>从矩形到扇形，从有限求和到定积分。选择合适的微元，让面积公式自然出现。</p></header>
+<nav class="tabs" aria-label="实验模块"><button data-tab="x" class="active">01 直角坐标 · X 型<small>竖直切片 · 上减下 · dx</small></button><button data-tab="y">02 直角坐标 · Y 型<small>水平切片 · 右减左 · dy</small></button><button data-tab="polar">03 极坐标<small>曲边扇形 · dθ</small></button></nav>
+<div class="layout"><aside class="panel"><h2>实验参数</h2><label for="example">区域案例</label><select id="example"></select><label id="boundsLabel">积分区间</label><div class="two"><input id="a" type="number" step="any" aria-label="积分下限"><input id="b" type="number" step="any" aria-label="积分上限"></div><p class="note" id="domain"></p><p class="error" id="error" role="alert"></p><label for="n">分割数量 n <output id="nv"></output></label><input id="n" type="range" min="2" max="160" value="8"><label for="i">当前微元 i <output id="iv"></output></label><input id="i" type="range" min="1" max="8" value="3"><label for="sample">取样位置</label><select id="sample"><option value=".5">中点</option><option value="0">左端点</option><option value="1">右端点</option></select><label for="speed">播放速度 <output id="sv"></output></label><input id="speed" type="range" min=".5" max="2" step=".25" value="1"><div class="row" style="margin-top:16px"><button class="primary" id="play">▶ 微元扫描</button><button id="reset">复位</button></div><div class="row" style="margin-top:8px"><button id="double">分割 × 2</button><button id="next">下一微元</button></div><p class="note">点击左侧图形中的微元可直接选取。增加分割数量，观察近似面积趋向真实面积。</p></aside>
+<article class="panel"><div class="tag" id="tag"></div><h2 id="title"></h2><p id="intro"></p><div class="formula" id="equation"></div><div class="steps"><button data-step="0">1 · 观察区域</button><button data-step="1">2 · 提取微元</button><button data-step="2" class="active">3 · 累加求积</button></div><div class="formula" id="general"></div>
+<div class="plots"><div class="plot"><h3>01 · 积分区域与分割</h3><svg id="region" viewBox="0 0 480 350" role="img" aria-label="平面区域及积分微元"></svg><div class="caption"><i class="legend"></i>橙色：选中近似微元 · 青绿色：真实积分区域</div></div><div class="plot"><h3>02 · 微元局部放大</h3><svg id="element" viewBox="0 0 420 350" role="img" aria-label="矩形或扇形微元"></svg><div class="caption" id="elementCaption"></div></div></div>
+<div class="metrics"><div class="metric"><small>解析面积 A</small><strong id="exact">—</strong></div><div class="metric"><small>黎曼和 Aₙ</small><strong id="approx">—</strong></div><div class="metric"><small>绝对误差</small><strong id="err">—</strong></div></div>
+<h2>从微元到定积分</h2><div id="derivation"></div><div class="formula" id="specific"></div><div class="formula" id="local"></div><p class="note" id="detail"></p>
+<h2 style="margin-top:20px">面积密度与黎曼和</h2><div class="plot"><svg id="density" viewBox="0 0 720 230" role="img" aria-label="面积密度与黎曼和"></svg><div class="caption">绿色曲线下的面积为积分值；矩形为有限求和，橙色对应选中微元。</div></div><p class="note" id="sum"></p>
+<div style="border-top:1px solid var(--line);padding-top:14px;margin-top:16px"><h2>思考与验证</h2><p id="question"></p><button id="answerBtn">显示解析</button><p id="answer" hidden></p></div></article></div><footer>微积分交互实验室 · HTML / SVG / MathML · 单文件 · 无外部依赖 · 可离线运行</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),P=Math.PI,T=2*P,fmt=x=>Number.isFinite(x)?Number(x.toPrecision(7)).toString():"—";
+const mi=x=>`<mi>${x}</mi>`,mn=x=>`<mn>${x}</mn>`,mo=x=>`<mo>${x}</mo>`,row=(...x)=>`<mrow>${x.join("")}</mrow>`,par=x=>row(mo("("),x,mo(")")),sq=x=>`<msup>${x}${mn(2)}</msup>`,frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`,root=x=>`<msqrt>${x}</msqrt>`,sub=(a,b)=>`<msub>${a}${b}</msub>`,diff=x=>row('<mi mathvariant="normal">d</mi>',mi(x)),fn=(f,t)=>row(mi(f),par(mi(t))),trig=(f,t)=>row(`<mi mathvariant="normal">${f}</mi>`,t),eq=mo("="),plus=mo("+"),minus=mo("−"),pi=mi("π"),A=mi("A"),x=mi("x"),y=mi("y"),th=mi("θ"),rho=mi("ρ");
+const int=(a,b)=>`<msubsup>${mo("∫")}${a}${b}</msubsup>`,M=(...c)=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${c.join("")}</math>`,box=(title,...c)=>`<div class="formula"><small>${title}</small>${M(...c)}</div>`;
+const num=v=>Math.abs(v-P)<1e-10?pi:Math.abs(v-T)<1e-10?row(mn(2),pi):mn(fmt(v));
+const parabF=u=>u-u**3/3;
+const diskF=u=>(u*Math.sqrt(Math.max(0,1-u*u))+Math.asin(Math.max(-1,Math.min(1,u))))/2;
+const rectCases=v=>[
+{name:"单曲线 · 抛物线与坐标轴",a:0,b:2,min:0,max:3,lo:u=>0,hi:u=>u*u,L:mn(0),H:sq(v),F:u=>u**3/3},
+{name:"单曲线 · 波形曲边梯形",a:0,b:P,min:0,max:T,lo:u=>0,hi:u=>2-Math.cos(u),L:mn(0),H:row(mn(2),minus,trig("cos",v)),F:u=>2*u-Math.sin(u)},
+{name:"双曲线 · 直线与抛物线",a:0,b:1,min:0,max:1,lo:u=>u*u,hi:u=>u,L:sq(v),H:v,F:u=>u*u/2-u**3/3},
+{name:"双曲线 · 圆域",a:-1,b:1,min:-1,max:1,lo:u=>-Math.sqrt(Math.max(0,1-u*u)),hi:u=>Math.sqrt(Math.max(0,1-u*u)),L:row(minus,root(row(mn(1),minus,sq(v)))),H:root(row(mn(1),minus,sq(v))),F:u=>2*diskF(u)},
+{name:"双曲线 · 同一区域对比",a:0,b:1,min:0,max:1,lo:u=>u*u,hi:u=>u,L:sq(v),H:v,F:u=>u*u/2-u**3/3}
+];
+const xc=rectCases(x),yc=rectCases(y);
+yc[4]={name:"同一区域对比 · y=x 与 y=x²",a:0,b:1,min:0,max:1,lo:u=>u,hi:u=>Math.sqrt(u),L:y,H:root(y),F:u=>2*u**1.5/3-u*u/2};
+xc[4].name="同一区域对比 · y=x 与 y=x²";
+const cases={x:xc,y:yc,polar:[
+{name:"曲边扇形 · 圆 ρ=2",a:0,b:P/2,min:0,max:T,r:u=>2,H:mn(2),F:u=>2*u},
+{name:"心形线 ρ=1+cos θ",a:0,b:T,min:0,max:T,r:u=>1+Math.cos(u),H:row(mn(1),plus,trig("cos",th)),F:u=>.75*u+Math.sin(u)+Math.sin(2*u)/8},
+{name:"阿基米德螺线 ρ=θ/2",a:0,b:T,min:0,max:T,r:u=>u/2,H:frac(th,mn(2)),F:u=>u**3/24},
+{name:"玫瑰线 · 单瓣 ρ=sin(2θ)",a:0,b:P/2,min:0,max:P/2,r:u=>Math.sin(2*u),H:trig("sin",par(row(mn(2),th))),F:u=>u/4-Math.sin(4*u)/16}
+]};
+let tab="x",step=2,playing=false,raf=0,last=0,clickMap=null;
+const density=(e,u)=>tab==="polar"?.5*e.r(u)**2:e.hi(u)-e.lo(u);
+function state(){let e=cases[tab][+$("example").value],a=$("a").valueAsNumber,b=$("b").valueAsNumber,n=+$("n").value;
+if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||a<e.min-1e-10||b>e.max+1e-10){$("error").textContent="请输入有效区间：下限小于上限，且位于允许范围内。";return null}
+$("error").textContent="";let h=(b-a)/n,i=Math.min(n,+$("i").value),p=+$("sample").value,l=a+(i-1)*h,u=l+h,m=l+p*h,vals=Array.from({length:n},(_,j)=>density(e,a+(j+p)*h)),sum=vals.reduce((v,q)=>v+q*h,0);return {e,a,b,n,i,p,h,l,u,m,vals,sum,exact:e.F(b)-e.F(a)}}
+const ink="#183b46",teal="#087e83",orange="#d77b40",muted="#627b7d";
+const line=(p,q,c=ink,w=1,d="")=>`<path d="M${p.join(" ")}L${q.join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="'+d+'"':""}/>`;
+const path=(p,c=teal,w=2,fill="none",close=false,d="")=>`<path d="${p.map((q,i)=>(i?"L":"M")+q.join(" ")).join(" ")}${close?"Z":""}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${d?'stroke-dasharray="'+d+'"':""}/>`;
+const text=(p,v,c=ink,anchor="middle",size=12)=>`<text x="${p[0]}" y="${p[1]}" fill="${c}" font-size="${size}" text-anchor="${anchor}" font-family="system-ui">${v}</text>`;
+const dot=(p,c=teal,r=3)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}"/>`;
+const seq=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
+const polarPoint=(r,t)=>[r*Math.cos(t),r*Math.sin(t)];
+function rectPoint(t,v){return tab==="x"?[t,v]:[v,t]}
+function mapping(pts,w,h,margin=48){let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),sc=Math.min((w-2*margin)/Math.max(b-a,.001),(h-2*margin)/Math.max(d-c,.001));return {sc,map:p=>[w/2+(p[0]-(a+b)/2)*sc,h/2-(p[1]-(c+d)/2)*sc],unmap:p=>[(p[0]-w/2)/sc+(a+b)/2,(h/2-p[1])/sc+(c+d)/2]}}
+function axes(map,sc,w,h){let O=map([0,0]),g="",unit=10**Math.floor(Math.log10(55/sc));if(unit*sc<22)unit*=2;if(unit*sc<22)unit*=2.5;
+for(let j=Math.ceil(-O[0]/sc/unit);j<=(w-O[0])/sc/unit;j++){let px=O[0]+j*unit*sc;g+=line([px,20],[px,h-24],"#e1e8e3",.8);if(j&&O[1]>20&&O[1]<h-24)g+=text([px,O[1]+15],fmt(j*unit),muted,"middle",10)}
+for(let j=Math.ceil((O[1]-h)/sc/unit);j<=O[1]/sc/unit;j++){let py=O[1]-j*unit*sc;g+=line([20,py],[w-20,py],"#e1e8e3",.8);if(j&&O[0]>20&&O[0]<w-20)g+=text([O[0]-6,py+4],fmt(j*unit),muted,"end",10)}
+return g+line([12,O[1]],[w-12,O[1]],ink,1.3)+line([O[0],h-12],[O[0],12],ink,1.3)+text([w-14,O[1]-7],"x")+text([O[0]+10,16],"y")+text([O[0]-8,O[1]+14],"O",muted)}
+function polygon(z,j){let {e,a,h,p}=z,l=a+j*h,u=l+h,m=l+p*h;if(tab==="polar")return [[0,0],...seq(l,u,Math.max(5,Math.ceil(h*30)),t=>polarPoint(e.r(m),t))];return [rectPoint(l,e.lo(m)),rectPoint(l,e.hi(m)),rectPoint(u,e.hi(m)),rectPoint(u,e.lo(m))]}
+function actual(z,l,u){let e=z.e;if(tab==="polar")return [[0,0],...seq(l,u,240,t=>polarPoint(e.r(t),t))];return [...seq(l,u,200,t=>rectPoint(t,e.hi(t))),...seq(u,l,200,t=>rectPoint(t,e.lo(t)))]}
+function region(z){let {e,a,b,n,i,l,u,m}=z,shape=actual(z,a,b),all=Array.from({length:n},(_,j)=>polygon(z,j)).flat(),{map,sc,unmap}=mapping([...shape,...all,[0,0]],480,350);clickMap=unmap;let g=axes(map,sc,480,350)+path(shape.map(map),teal,1.1,"#83cbc34a",true);
+if(step!==0)for(let j=0;j<n;j++){let sel=j===i-1;if(step===1&&!sel)continue;g+=path(polygon(z,j).map(map),sel?"#b9632e":"#087e8366",sel?1.8:.65,sel?"#d77b4099":"#83cbc32b",true)}
+if(tab==="polar"){g+=path(seq(a,b,400,t=>map(polarPoint(e.r(t),t))),teal,2.5);for(let t of [a,b])g+=line(map([0,0]),map(polarPoint(e.r(t),t)),ink,1.2);if(step!==0){let O=map([0,0]);for(let t of [l,u])g+=line(O,map(polarPoint(e.r(m),t)),orange,1.4,"4 3");g+=dot(map(polarPoint(e.r(m),m)),orange,3.5)}}
+else{g+=path(seq(a,b,240,t=>map(rectPoint(t,e.hi(t)))),teal,2.5)+path(seq(a,b,240,t=>map(rectPoint(t,e.lo(t)))),"#427b83",2);for(let t of [a,b])g+=line(map(rectPoint(t,e.lo(t))),map(rectPoint(t,e.hi(t))),ink,1.2);if(step!==0){let q=map(rectPoint(m,(e.lo(m)+e.hi(m))/2));g+=dot(q,orange,3.5)}}
+$("region").innerHTML=g;
+}
+function element(z){if(step===0){$("element").innerHTML=text([210,160],"Select step 2 to inspect an element",muted);$("elementCaption").textContent="先识别积分区域的边界，再观察面积微元。";return}
+let {e,l,u,m,h,i}=z,poly=polygon(z,i-1),g="";
+if(tab==="polar"){
+ // Schematic uses the actual angular span and constant midpoint radius, with radial scale magnified.
+ let rad=e.r(m),angle=u-l,center=[210,195],R=110,start=-angle/2,end=angle/2;
+ if(rad<1e-12){$("element").innerHTML=text([210,165],"Sample radius = 0",muted);$("elementCaption").textContent="当前取样半径为零，近似扇形面积为零。";return}
+ let map=t=>[center[0]+R*Math.cos(t),center[1]-R*Math.sin(t)];
+ // Rotate sector bisector upward to keep the whole sector in the frame.
+ const q=t=>map(t+P/2);
+ g+=path([center,...seq(start,end,80,q)],orange,1.5,"#d77b4066",true);
+ let actualPts=seq(l,u,100,t=>{let a=t-(l+u)/2+P/2,r=R*e.r(t)/rad;return [center[0]+r*Math.cos(a),center[1]-r*Math.sin(a)]});
+ // Keep true boundary comparison within panel via uniform rescaling when needed.
+ let maxR=Math.max(R,...actualPts.map(p=>Math.hypot(p[0]-center[0],p[1]-center[1]))),s=Math.min(1,125/maxR);
+ const scale=p=>[center[0]+(p[0]-center[0])*s,center[1]+(p[1]-center[1])*s];
+ g=path([center,...seq(start,end,80,t=>scale(q(t)))],orange,1.5,"#d77b4066",true)+path(actualPts.map(scale),teal,2.5);
+ g+=path(seq(start,end,40,t=>[center[0]+29*Math.cos(t+P/2),center[1]-29*Math.sin(t+P/2)]),orange,1.3)+line(center,scale(q(0)),orange,1,"4 3")+dot(center,ink,3)+text([center[0]+8,center[1]+16],"O")+text([center[0]+9,center[1]-42],"Δθ",orange,"start")+text([center[0]+9,center[1]-R*s*.64],"ρ* = "+fmt(rad),orange,"start",11);
+ g+=text([210,309],"Sector area ≈ "+fmt(.5*rad*rad*h),orange)+text([210,331],"Δθ = "+fmt(h)+" rad",muted);
+ $("elementCaption").textContent="橙色为固定取样半径的圆扇形；青色为真实曲边。角度按实际区间绘制。";
+}else{
+ let trueShape=actual(z,l,u),{map}=mapping([...poly,...trueShape],420,270,58);
+ g+=path(trueShape.map(map),teal,2,"#83cbc32e",true)+path(poly.map(map),orange,1.5,"#d77b4066",true);
+ let p=poly.map(map),edge1=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],edge2=[(p[0][0]+p[3][0])/2,(p[0][1]+p[3][1])/2];
+ if(tab==="x"){g+=text([edge1[0]-9,edge1[1]],"height",orange,"end",11)+text([edge2[0],edge2[1]+19],"Δx",orange)}
+ else{g+=text([edge1[0],edge1[1]+19],"width",orange)+text([edge2[0]-9,edge2[1]],"Δy",orange,"end")}
+ g+=text([210,303],(tab==="x"?"Height":"Width")+" = "+fmt(e.hi(m)-e.lo(m)),orange)+text([210,326],"Δ"+tab+" = "+fmt(h),muted);
+ $("elementCaption").textContent="等比例放大真实曲边区域和取样矩形。矩形的长与宽分别来自边界差与分割宽度。";
+}
+$("element").innerHTML=g}
+function densityGraph(z){let {e,a,b,l,u,n,vals,h,i}=z,vs=seq(a,b,400,t=>density(e,t)),max=Math.max(...vs,...vals,.001)*1.12,X=t=>48+(t-a)/(b-a)*640,Y=v=>183-v/max*145,pts=vs.map((v,j)=>[X(a+(b-a)*j/400),Y(v)]),g="";
+for(let j=0;j<=4;j++)g+=line([48,Y(max*j/4)],[688,Y(max*j/4)],"#e1e8e3",.8)+text([41,Y(max*j/4)+4],fmt(max*j/4),muted,"end",10);
+g+=path([[48,183],...pts,[688,183]],"none",0,"#83cbc346",true);
+if(step!==0)for(let j=0;j<n;j++){let sel=j===i-1;if(step===1&&!sel)continue;g+=path([[X(a+j*h),183],[X(a+j*h),Y(vals[j])],[X(a+(j+1)*h),Y(vals[j])],[X(a+(j+1)*h),183]],sel?orange:"#087e8355",sel?1.5:.6,sel?"#d77b4088":"#83cbc32b",true)}
+g+=path(pts,teal,2)+line([48,183],[700,183])+line([48,183],[48,20])+text([48,15],"Area density",muted,"start",11);
+for(let j=0;j<=4;j++)g+=text([X(a+(b-a)*j/4),201],fmt(a+(b-a)*j/4),muted,"middle",10);
+g+=text([700,220],tab==="polar"?"θ":tab);$("density").innerHTML=g}
+function formulas(z){let {e,a,b,n,i,h,m,exact,sum}=z,v=tab==="polar"?th:mi(tab),d=diff(tab==="polar"?"θ":tab),lo=mi(tab==="x"?"a":tab==="y"?"c":"α"),hi=mi(tab==="x"?"b":tab==="y"?"d":"β"),polar=tab==="polar",single=!polar&&e.L===mn(0);
+let f=tab==="x"?fn("f","x"):fn("ψ","y"),g=tab==="x"?fn("g","x"):fn("φ","y");
+if(tab==="y"&&single)f=fn("φ","y");
+let dens=polar?row(frac(mn(1),mn(2)),sq(fn("φ","θ"))):single?f:row(mo("["),f,minus,g,mo("]"));
+let expr=polar?row(frac(mn(1),mn(2)),sq(par(e.H))):single?e.H:row(par(e.H),minus,par(e.L));
+$("equation").innerHTML=M(polar?row(rho,eq,e.H):row(tab==="x"?y:x,eq,e.H,mo(","),tab==="x"?y:x,eq,e.L));
+$("general").innerHTML=M(A,eq,int(lo,hi),dens,d);
+let delta=mi("Δ"),dv=row(delta,v);
+$("derivation").innerHTML=polar?box("① 圆扇形面积公式",A,eq,frac(mn(1),mn(2)),sq(mi("R")),mi("α"))+box("② 在小角区间内用圆扇形近似曲边扇形",row(delta,A),mo("≈"),frac(mn(1),mn(2)),sq(fn("φ","θ")),row(delta,th))+box("③ 取极限，得到面积微分",diff("A"),eq,dens,d):box(tab==="x"?(single?"① 矩形高度为 f(x)":"① 矩形高度 = 上曲线 − 下曲线"):(single?"① 矩形宽度为 φ(y)":"① 矩形宽度 = 右曲线 − 左曲线"),row(delta,A),mo("≈"),dens,dv)+box("② 取极限，得到面积微分",diff("A"),eq,dens,d);
+$("specific").innerHTML=M(A,eq,int(num(a),num(b)),expr,d,mo("≈"),mn(fmt(exact)));
+let val=density(e,m);
+$("local").innerHTML=M(sub(row(delta,A),mn(i)),mo("≈"),polar?row(frac(mn(1),mn(2)),sq(mn(fmt(e.r(m))))):mn(fmt(val)),mo("×"),mn(fmt(h)),mo("≈"),mn(fmt(val*h)));
+$("detail").textContent=polar?`第 ${i} 个角区间：[${fmt(z.l)}, ${fmt(z.u)}]；取样角 ${fmt(m)} rad，半径 ${fmt(e.r(m))}，角宽 ${fmt(h)} rad。`:`第 ${i} 个微元：取样 ${tab} = ${fmt(m)}，${tab==="x"?"上边界":"右边界"} ${fmt(e.hi(m))}，${tab==="x"?"下边界":"左边界"} ${fmt(e.lo(m))}，边界差 ${fmt(val)}。`;
+$("sum").innerHTML=M(sub(A,mi("n")),eq,`<munderover>${mo("∑")}${row(mi("i"),eq,mn(1))}${mi("n")}</munderover>`,sub(row(delta,A),mi("i")),mo("≈"),mn(fmt(sum)),mo(","),`<munder><mi mathvariant="normal">lim</mi>${row(mi("n"),mo("→"),mo("∞"))}</munder>`,sub(A,mi("n")),eq,A);
+}
+const copy={x:["01 / X-SIMPLE REGION","直角坐标 · X 型区域","沿 x 轴分割，竖直微元的高度等于上边界减下边界。单曲线与 x 轴围成的区域是下边界为零的特例。","为什么不能总是直接积分上曲线？","如果下边界不是 x 轴，面积微元的高度是上边界与下边界的差，而非上边界本身。"],y:["02 / Y-SIMPLE REGION","直角坐标 · Y 型区域","沿 y 轴分割，水平微元的宽度等于右边界减左边界。单曲线与 y 轴围成的区域是左边界为零的特例。","同一区域改用水平微元，面积会改变吗？","不会。选择“同一区域对比”案例，在 X 型和 Y 型之间切换，两者的解析面积均为 1/6。"],polar:["03 / POLAR SECTOR","极坐标 · 曲边扇形","沿极角分割，以固定半径的圆扇形近似曲边扇形。此处选用非负极径、角度跨度不超过一周的案例。","极坐标下为什么不是简单地积分半径？","面积微元来自圆扇形面积公式，等于半径平方乘角宽再除以 2。角度必须使用弧度。"]};
+function update(){$("i").max=$("n").value;$("nv").textContent=$("n").value;$("iv").textContent=$("i").value+" / "+$("n").value;$("sv").textContent=$("speed").value+"×";let z=state();if(!z){clickMap=null;for(let id of ["exact","approx","err"])$(id).textContent="—";for(let id of ["region","element","density","specific","local","detail","sum"])$(id).innerHTML="";return}
+$("exact").textContent=fmt(z.exact);$("approx").textContent=fmt(z.sum);$("err").textContent=fmt(Math.abs(z.exact-z.sum));region(z);element(z);densityGraph(z);formulas(z)}
+function stop(){playing=false;cancelAnimationFrame(raf);$("play").textContent="▶ 微元扫描"}
+function setStep(k){step=k;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===k));update()}
+function defaults(){let e=cases[tab][+$("example").value];$("a").value=e.a;$("b").value=e.b;$("domain").textContent=`允许范围：[${fmt(e.min)}, ${fmt(e.max)}]${tab==="polar"?"；角度单位：弧度":""}`;$("i").value=Math.min(3,+$("n").value);update()}
+function switchTab(k){stop();tab=k;document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===k);b.setAttribute("aria-pressed",b.dataset.tab===k)});let c=copy[k];["tag","title","intro","question","answer"].forEach((id,i)=>$(id).textContent=c[i]);$("answer").hidden=true;$("answerBtn").textContent="显示解析";$("boundsLabel").textContent=k==="x"?"积分区间 [a,b]":k==="y"?"积分区间 [c,d]":"极角区间 [α,β]";$("example").replaceChildren(...cases[k].map((e,i)=>new Option(e.name,i)));$("n").value=8;$("sample").value=".5";step=2;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===2));defaults()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{stop();setStep(+b.dataset.step)});
+$("example").onchange=()=>{stop();defaults()};for(let id of ["a","b","n","i","sample"])$(id).oninput=()=>{stop();update()};$("speed").oninput=update;
+$("double").onclick=()=>{stop();$("n").value=Math.min(160,+$("n").value*2);update()};$("next").onclick=()=>{stop();$("i").value=+$("i").value%+$("n").value+1;update()};$("reset").onclick=()=>{$("speed").value=1;switchTab(tab)};
+$("play").onclick=()=>{if(playing){stop();return}if(!state())return;if(step===0)setStep(1);if(+$("i").value>=+$("n").value)$("i").value=1;playing=true;last=performance.now();$("play").textContent="Ⅱ 暂停";function frame(now){if(!playing)return;if(now-last>=500/+$("speed").value){last=now;if(+$("i").value>=+$("n").value){stop();return}$("i").value=+$("i").value+1;update()}raf=requestAnimationFrame(frame)}update();raf=requestAnimationFrame(frame)};
+$("region").onclick=e=>{let z=state();if(!z||!clickMap)return;let b=$("region").getBoundingClientRect(),p=clickMap([(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*350/b.height]),t=tab==="x"?p[0]:tab==="y"?p[1]:(Math.atan2(p[1],p[0])+T)%T;if(t<z.a||t>z.b)return;stop();$("i").value=Math.min(z.n,Math.floor((t-z.a)/z.h)+1);if(step===0)setStep(1);else update()};
+$("answerBtn").onclick=()=>{$("answer").hidden=!$("answer").hidden;$("answerBtn").textContent=$("answer").hidden?"显示解析":"收起解析"};
+if(location.protocol==="file:")$("home").hidden=true;switchTab("x");
+</script></body></html>
