@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定积分与旋转体体积 · 微积分实验室</title>
+<style>
+:root{--ink:#183b46;--muted:#61777c;--paper:#f5f5ef;--line:#d8e0dc;--teal:#087e83;--orange:#d77b40}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1240px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}.eyebrow{font-size:12px;letter-spacing:3px;color:var(--teal);font-weight:700}h1{font-size:clamp(25px,4vw,40px);line-height:1.2;margin:12px 0}h2{font-size:17px;margin:0 0 12px}p{margin:6px 0;color:var(--muted)}a{color:var(--teal)}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.plots{display:grid;grid-template-columns:1fr 1fr;gap:12px}.plot{min-width:0;background:#fafbf8;border:1px solid var(--line);border-radius:12px;overflow:hidden}.plot h2{padding:12px 14px;margin:0;border-bottom:1px solid var(--line)}canvas{display:block;width:100%;height:330px;touch-action:pan-y}#solid{touch-action:none}label{display:block;font-weight:600;margin:14px 0 4px}select,input,button{font:inherit;color:inherit}select,input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:white}input[type=range]{width:100%;accent-color:var(--teal)}button{border:1px solid var(--line);border-radius:9px;background:white;padding:9px 12px;cursor:pointer}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d77b40;outline-offset:2px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bounds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.value{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.metric{background:#f0f6f4;border-radius:10px;padding:12px}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{font-size:clamp(17px,2.5vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.5vw,23px);padding:12px;background:#f7f8f4;border-left:3px solid var(--teal);overflow-wrap:anywhere}.note{font-size:13px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;padding:8px 12px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.error{color:#a33427;min-height:1.6em;font-size:13px}footer{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}@media(max-width:900px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.controls h2,.controls .full{grid-column:1/-1}}@media(max-width:600px){main{padding:12px}.plots{grid-template-columns:1fr}canvas{height:290px}.controls{display:block}.panel{padding:13px}.metrics{gap:5px}.metric{padding:8px}}
+</style></head>
+<body><main>
+<header><a href="./index.html" id="home">← 返回工具箱</a><div class="eyebrow">CALCULUS LAB / 01</div><h1>定积分与旋转体体积</h1><p>从平面区域到空间立体，从有限求和到定积分。</p></header>
+<div class="layout">
+<aside class="panel controls"><h2>实验参数</h2>
+<div><label for="example">函数与区域</label><select id="example">
+<option value="cone">直线 y = x（圆锥）</option><option value="parab">抛物线 y = x²</option><option value="root">平方根 y = √x（抛物面）</option><option value="sphere">半圆 y = √(1−x²)（球体）</option><option value="cyl">常数 y = 1（圆柱）</option><option value="wash">双直线边界 y = x+1 与 y = x（垫片）</option><option value="sin">正弦 y = sin x</option>
+</select></div>
+<div><label for="axis">旋转方式</label><select id="axis"><option value="x">绕 x 轴 · 圆盘 / 垫片法</option><option value="y">绕 y 轴 · 柱壳法</option></select></div>
+<div><label>积分区间 [a, b]</label><div class="bounds"><input id="a" aria-label="积分下限" type="number" step="0.1"><input id="b" aria-label="积分上限" type="number" step="0.1"></div><div id="error" class="error" role="alert"></div></div>
+<div><label for="n">微元数量 <span id="nv" class="value"></span></label><input id="n" type="range" min="2" max="100" value="12"></div>
+<div><label for="angle">旋转角度 <span id="av" class="value"></span></label><input id="angle" type="range" min="0" max="360" value="360"></div>
+<div><label for="slice">观察微元 <span id="sv" class="value"></span></label><input id="slice" type="range" min="1" max="12" value="5"></div>
+<div><label for="mode">立体显示</label><select id="mode"><option value="smooth">连续曲面 + 高亮微元</option><option value="steps">离散微元近似</option></select></div>
+<div class="full"><label for="speed">动画速度</label><input id="speed" type="range" min="0.25" max="2" step=".25" value="1"><div class="row"><button id="play" class="primary">▶ 旋转演示</button><button id="reset">复位</button></div><p class="note">拖动右侧立体可改变观察方向。橙色表示当前微元。</p></div>
+</aside>
+<section class="panel"><div class="plots"><div class="plot"><h2>01 · 平面积分区域</h2><canvas id="flat" aria-label="二维函数及积分区域"></canvas><div class="legend"><span><i class="dot" style="background:#83cbc3"></i>积分区域</span><span><i class="dot" style="background:#d77b40"></i>选中微元</span></div></div><div class="plot"><h2>02 · 空间旋转体</h2><canvas id="solid" aria-label="可拖动旋转体三维投影"></canvas><div class="legend">拖动旋转视角 · 角度滑块控制生成过程</div></div></div>
+<div class="metrics"><div class="metric"><span>完整旋转体体积</span><strong id="exact"></strong></div><div class="metric"><span>中点黎曼和</span><strong id="approx"></strong></div><div class="metric"><span>绝对误差</span><strong id="err"></strong></div></div>
+<h2>03 · 从微元到定积分</h2><div id="formula" class="formula"></div><p id="detail"></p><p id="limit"></p><div class="row"><button id="double">微元数量 × 2</button><button id="next">下一个微元 →</button></div>
+<p class="note">体积数值始终对应完整 360° 旋转；旋转角度仅控制生成过程的可视化。采用中点求和与解析原函数比较。</p></section></div>
+<footer>微积分交互实验室 · 原生 HTML / CSS / JavaScript · 无外部依赖</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), PI=Math.PI;
+const examples={
+cone:{f:x=>x,g:x=>0,a:0,b:2,min:0,max:8,fx:"x",gx:"0",disk:x=>x**3/3,shell:x=>x**3/3},
+parab:{f:x=>x*x,g:x=>0,a:0,b:1.5,min:0,max:4,fx:"x²",gx:"0",disk:x=>x**5/5,shell:x=>x**4/4},
+root:{f:x=>Math.sqrt(Math.max(0,x)),g:x=>0,a:0,b:4,min:0,max:16,fx:"√x",gx:"0",disk:x=>x*x/2,shell:x=>2*x**2.5/5},
+sphere:{f:x=>Math.sqrt(Math.max(0,1-x*x)),g:x=>0,a:-1,b:1,min:-1,max:1,fx:"√(1−x²)",gx:"0",disk:x=>x-x**3/3,shell:x=>-(Math.max(0,1-x*x)**1.5)/3},
+cyl:{f:x=>1,g:x=>0,a:0,b:2,min:0,max:8,fx:"1",gx:"0",disk:x=>x,shell:x=>x*x/2},
+wash:{f:x=>x+1,g:x=>x,a:0,b:2,min:0,max:8,fx:"x+1",gx:"x",disk:x=>x*x+x,shell:x=>x*x/2},
+sin:{f:x=>Math.sin(x),g:x=>0,a:0,b:PI,min:0,max:PI,fx:"sin x",gx:"0",disk:x=>x/2-Math.sin(2*x)/4,shell:x=>Math.sin(x)-x*Math.cos(x)}
+};
+let yaw=.7,pitch=.38,playing=false,last=0,angle=360;
+const fmt=x=>Number.isFinite(x)?Number(x.toPrecision(7)).toString():"—";
+function state(){
+ const e=examples[$("example").value],a=$("a").valueAsNumber,b=$("b").valueAsNumber,n=+$("n").value,y=$("axis").value==="y";
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||a<e.min-1e-10||b>e.max+1e-10||(y&&a<0)){ $("error").textContent=`请输入 ${fmt(y?Math.max(0,e.min):e.min)} ≤ a < b ≤ ${fmt(e.max)}`;return null;}
+ $("error").textContent="";let dx=(b-a)/n,k=Math.min(n,+$("slice").value),m=a+(k-.5)*dx;
+ return {e,a,b,n,y,dx,k,m,theta:+$("angle").value*PI/180,steps:$("mode").value==="steps"};
+}
+function defaults(){const e=examples[$("example").value];$("a").value=$("axis").value==="y"?Math.max(0,e.a):e.a;$("b").value=e.b;$("a").min=$("axis").value==="y"?Math.max(0,e.min):e.min;$("b").max=e.max;update()}
+function canvas(id){const c=$(id),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);let ctx=c.getContext("2d");ctx.scale(d,d);return [ctx,r.width,r.height]}
+function flat(s){
+ const [c,w,h]=canvas("flat"),{a,b,e,n,dx,k,y}=s;let max=0;for(let i=0;i<=200;i++)max=Math.max(max,e.f(a+(b-a)*i/200));
+ const lo=Math.min(0,a),hi=Math.max(0,b),xs=(w-66)/(hi-lo||1),ys=(h-66)/(max||1),X=x=>38+(x-lo)*xs,Y=v=>h-34-v*ys;
+ c.font="11px system-ui";c.lineWidth=1;
+ for(let i=0;i<=5;i++){let x=lo+(hi-lo)*i/5;c.strokeStyle="#e2e8e3";c.beginPath();c.moveTo(X(x),18);c.lineTo(X(x),h-34);c.stroke();c.fillStyle="#61777c";c.fillText(fmt(x),Math.min(w-38,X(x)-8),h-14)}
+ for(let i=0;i<=4;i++){let v=max*i/4;c.strokeStyle="#e2e8e3";c.beginPath();c.moveTo(35,Y(v));c.lineTo(w-18,Y(v));c.stroke();c.fillStyle="#61777c";c.fillText(Number(v.toPrecision(3)),3,Y(v)+4)}
+ c.beginPath();for(let i=0;i<=160;i++){let x=a+(b-a)*i/160;c.lineTo(X(x),Y(e.f(x)))}for(let i=160;i>=0;i--){let x=a+(b-a)*i/160;c.lineTo(X(x),Y(e.g(x)))}c.closePath();c.fillStyle="#83cbc388";c.fill();
+ for(let i=0;i<n;i++){let x=a+i*dx,m=x+dx/2,top=e.f(m),bottom=e.g(m);c.fillStyle=i===k-1?"#d77b4099":"#087e8310";c.strokeStyle=i===k-1?"#b9602d":"#087e8344";c.fillRect(X(x),Y(top),dx*xs,(top-bottom)*ys);c.strokeRect(X(x),Y(top),dx*xs,(top-bottom)*ys)}
+ for(const [fn,color] of [[e.f,"#087e83"],[e.g,"#61777c"]]){c.beginPath();for(let i=0;i<=200;i++){let x=a+(b-a)*i/200;c.lineTo(X(x),Y(fn(x)))}c.strokeStyle=color;c.lineWidth=2;c.stroke()}
+ c.strokeStyle="#183b46";c.lineWidth=1.2;c.beginPath();c.moveTo(26,Y(0));c.lineTo(w-10,Y(0));c.moveTo(X(0),h-25);c.lineTo(X(0),12);c.stroke();c.fillStyle="#183b46";c.fillText("x",w-15,Y(0)-7);c.fillText("y",X(0)+6,13);
+ if(y){c.strokeStyle="#d77b40";c.setLineDash([4,4]);c.beginPath();c.moveTo(X(0),Y(e.f(s.m)));c.lineTo(X(s.m),Y(e.f(s.m)));c.stroke();c.setLineDash([])}
+}
+function solid(s){
+ const [c,w,h]=canvas("solid"),{a,b,e,y,theta,n,k,dx,steps}=s;let max=0;for(let i=0;i<=150;i++)max=Math.max(max,e.f(a+(b-a)*i/150));
+ const r=y?b:max, length=y?max:b-a,scale=Math.min(w,h)*.76/Math.max(2*r+length*.38,length+2*r*.38,.01);
+ const center=y?max/2:(a+b)/2;
+ function project(p){let [x,v,z]=p;if(y)v-=center;else x-=center;let u=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw),vv=v*Math.cos(pitch)-d*Math.sin(pitch),dep=v*Math.sin(pitch)+d*Math.cos(pitch);return [w/2+u*scale,h/2-vv*scale,dep]}
+ const point=(x,r,t)=>y?[x*Math.cos(t),r,x*Math.sin(t)]:[x,r*Math.cos(t),r*Math.sin(t)];
+ const faces=[];function face(vertices,highlight=false,cap=false){let q=vertices.map(project);faces.push({q,z:q.reduce((s,p)=>s+p[2],0)/q.length,highlight,cap})}
+ const m=steps?n:Math.max(48,n),nt=Math.max(1,Math.ceil(theta/(PI/24)));
+ function band(x0,x1,f0,f1,g0,g1,highlight,ends){
+ for(let j=0;j<nt;j++){let t0=theta*j/nt,t1=theta*(j+1)/nt;
+ face([point(x0,f0,t0),point(x1,f1,t0),point(x1,f1,t1),point(x0,f0,t1)],highlight);
+ if(y||g0>1e-9||g1>1e-9)face([point(x0,g0,t0),point(x0,g0,t1),point(x1,g1,t1),point(x1,g1,t0)],highlight);
+ if(ends||y){face([point(x0,g0,t0),point(x0,f0,t0),point(x0,f0,t1),point(x0,g0,t1)],highlight,true);face([point(x1,g1,t0),point(x1,g1,t1),point(x1,f1,t1),point(x1,f1,t0)],highlight,true)}
+ }
+ if(theta<2*PI-1e-5||theta===0)for(const t of [0,theta])face([point(x0,g0,t),point(x1,g1,t),point(x1,f1,t),point(x0,f0,t)],highlight,true);
+ }
+ for(let i=0;i<m;i++){let x0=a+(b-a)*i/m,x1=a+(b-a)*(i+1)/m,mid=(x0+x1)/2,high=mid>=a+(k-1)*dx&&mid<=a+k*dx;band(x0,x1,e.f(steps?mid:x0),e.f(steps?mid:x1),e.g(steps?mid:x0),e.g(steps?mid:x1),high,steps||i===0||i===m-1)}
+ faces.sort((a,b)=>a.z-b.z);for(let f of faces){c.beginPath();f.q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=f.highlight?(f.cap?"#edaa72bb":"#d77b40b0"):(f.cap?"#79bdb7a0":"#249b9b88");c.fill();c.strokeStyle=f.highlight?"#a85c3340":"#185e6230";c.lineWidth=.5;c.stroke()}
+ let axis0=project(y?[0,-max*.15,0]:[a-(b-a)*.15,0,0]),axis1=project(y?[0,max*1.15,0]:[b+(b-a)*.15,0,0]);c.strokeStyle="#183b46";c.setLineDash([5,4]);c.beginPath();c.moveTo(...axis0.slice(0,2));c.lineTo(...axis1.slice(0,2));c.stroke();c.setLineDash([]);c.fillStyle="#183b46";c.font="12px system-ui";c.fillText(y?"y 轴":"x 轴",Math.min(w-32,Math.max(4,axis1[0])),Math.max(13,axis1[1]-6));
+}
+function update(){
+ $("slice").max=$("n").value;$("nv").textContent=$("n").value;$("av").textContent=$("angle").value+"°";$("sv").textContent=$("slice").value;
+ let s=state();if(!s){for(let id of ["exact","approx","err"])$(id).textContent="—";$("formula").textContent="请先修正积分区间";$("detail").textContent="";$("limit").textContent="";for(let id of ["flat","solid"]){let [c,w,h]=canvas(id);c.clearRect(0,0,w,h)}return}
+ let {a,b,e,n,dx,m,y,k}=s,integrand=x=>y?2*PI*x*(e.f(x)-e.g(x)):PI*(e.f(x)**2-e.g(x)**2),F=y?e.shell:e.disk,V=(y?2*PI:PI)*(F(b)-F(a)),sum=0;
+ for(let i=0;i<n;i++)sum+=integrand(a+(i+.5)*dx)*dx;
+ $("exact").textContent=fmt(V);$("approx").textContent=fmt(sum);$("err").textContent=fmt(Math.abs(sum-V));
+ $("formula").textContent=y?`V = 2π ∫[${fmt(a)}, ${fmt(b)}] x [(${e.fx}) − (${e.gx})] dx`:`V = π ∫[${fmt(a)}, ${fmt(b)}] [(${e.fx})² − (${e.gx})²] dx`;
+ $("detail").textContent=`第 ${k} 个微元：xᵢ* = ${fmt(m)}，Δx = ${fmt(dx)}；`+(y?`半径 = ${fmt(m)}，高度 = ${fmt(e.f(m)-e.g(m))}`:`外半径 = ${fmt(e.f(m))}，内半径 = ${fmt(e.g(m))}`)+`；ΔV ≈ ${fmt(integrand(m)*dx)}。`;
+ $("limit").textContent=`V = lim(n → ∞) Σ ΔVᵢ。当前 n = ${n}，求和结果 ${fmt(sum)}。`;flat(s);solid(s);
+}
+function stop(){playing=false;$("play").textContent="▶ 旋转演示"}
+$("example").addEventListener("change",()=>{stop();defaults()});$("axis").addEventListener("change",()=>{stop();defaults()});
+for(let id of ["a","b","n","slice","mode","angle"])$(id).addEventListener("input",()=>{if(id==="angle")stop();update()});
+$("double").onclick=()=>{$("n").value=Math.min(100,+$("n").value*2);update()};
+$("next").onclick=()=>{$("slice").value=+$("slice").value%+$("n").value+1;update()};
+$("reset").onclick=()=>{stop();$("example").value="cone";$("axis").value="x";$("n").value=12;$("slice").value=5;$("angle").value=360;$("speed").value=1;$("mode").value="smooth";yaw=.7;pitch=.38;defaults()};
+function tick(t){if(!playing)return;angle=Math.min(360,angle+Math.min(50,t-last)*.09*+$("speed").value);last=t;$("angle").value=Math.round(angle);update();if(angle>=360)stop();else requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(playing){stop();return}if(!state())return;angle=+$("angle").value;if(angle>=360)angle=0;playing=true;$("play").textContent="Ⅱ 暂停";last=performance.now();requestAnimationFrame(tick)};
+let drag=null;const cv=$("solid");cv.addEventListener("pointerdown",ev=>{drag=[ev.clientX,ev.clientY];cv.setPointerCapture(ev.pointerId)});cv.addEventListener("pointermove",ev=>{if(!drag)return;yaw+=(ev.clientX-drag[0])*.012;pitch=Math.max(-1.4,Math.min(1.4,pitch+(ev.clientY-drag[1])*.012));drag=[ev.clientX,ev.clientY];let s=state();if(s)solid(s)});for(const ev of ["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(ev,()=>drag=null);
+let resizeId;window.addEventListener("resize",()=>{cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(update)});
+if(location.protocol==="file:")$("home").hidden=true;
+defaults();
+</script></body></html>
