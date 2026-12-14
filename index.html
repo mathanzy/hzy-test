@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>线性代数 · 可视化小工具</title>
+<style>
+  :root{
+    --blue:#2b6cb0; --gold:#b7791f; --green:#2f855a; --purple:#6b46c1;
+    --ink:#1a202c; --sub:#4a5568; --line:#e2e8f0; --bg:#f7fafc; --card:#fff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+       color:var(--ink); background:var(--bg); line-height:1.6;}
+  math{font-family:"Cambria Math","STIX Two Math",serif;}
+  /* 矩阵/向量=加粗且斜体（与各工具页一致）：单字母 mi 默认斜体，加 .bm 叠加 font-weight 得粗斜体 */
+  math .bm{font-weight:bold;}
+  .wrap{max-width:960px; margin:0 auto; padding:32px 20px 60px;}
+  header{border-bottom:2px solid var(--line); padding-bottom:20px; margin-bottom:28px;}
+  h1{font-size:26px; margin:0 0 8px; letter-spacing:.5px;}
+  .course{color:var(--sub); font-size:15px;}
+  .lead{color:var(--sub); font-size:14.5px; margin:16px 0 0; max-width:760px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-top:26px;}
+  .card{display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line);
+        border-radius:12px; padding:18px 18px 16px; text-decoration:none; color:inherit;
+        transition:box-shadow .15s, transform .15s, border-color .15s;}
+  a.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.09); transform:translateY(-2px); border-color:var(--blue);}
+  .card .tag{font-size:12px; color:var(--blue); font-weight:600; letter-spacing:1px;}
+  .card h3{margin:6px 0 6px; font-size:17px;}
+  .card p{margin:0; font-size:13.5px; color:var(--sub); flex:1;}
+  .card .foot{margin-top:12px; font-size:12.5px; color:var(--green); font-weight:600;}
+  .card.soon{opacity:.62; cursor:default; background:#fbfcfd;}
+  .card.soon .tag{color:var(--sub);}
+  .card.soon .foot{color:var(--sub);}
+  .sect{margin-top:34px; font-size:14px; color:var(--sub); font-weight:600;
+        border-left:3px solid var(--gold); padding-left:10px;}
+  footer{margin-top:44px; padding-top:18px; border-top:1px solid var(--line);
+          font-size:12.5px; color:#718096;}
+  .note{background:#fffaf0; border:1px solid #f6e05e; border-radius:8px;
+        padding:10px 14px; font-size:13px; color:#744210; margin-top:20px;}
+</style>
+<!-- 百度统计（与 CloudBase 计数并行；事件标签=稳定计数键）-->
+<script>
+var _hmt = _hmt || [];
+_hmt.push(["_trackEvent", "linalg", "open", "la-home"]);
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?193c927113cbabe0184f0b2e8d61fcc2";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>线性代数 · 交互式可视化小工具</h1>
+    <div class="course">北京信息科技大学 · 线性代数 · 课程组</div>
+    <p class="lead">下面每个卡片是一个可直接在浏览器里操作的可视化工具，配合课堂相应章节使用。点开即用，无需安装；手机、平板、电脑都能打开。</p>
+  </header>
+
+  <div class="sect">第一章 · 行列式</div>
+  <div class="grid">
+    <a class="card" href="./L16_逆序数与行列式定义.html">
+      <span class="tag">L16</span>
+      <h3>逆序数与行列式定义</h3>
+      <p>拖动方块看逆序数与奇偶排列；用“骨牌”演示行列式定义里元素的行标、列标必须<b>跟着元素一起走</b>，调换因子顺序时符号不变，并联动完整展开式；含练习（求逆序数、判断某项的符号、按定义算行列式）。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L2_行列式几何意义.html">
+      <span class="tag">L2</span>
+      <h3>行列式的几何意义</h3>
+      <p>拖动两个向量，实时看它们张成的平行四边形（有向）面积就是 <math><mi>det</mi></math>：符号表示定向、<math><mi>det</mi><mo>=</mo><mn>0</mn></math> 表示线性相关。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L15_克拉默法则.html">
+      <span class="tag">L15</span>
+      <h3>克拉默法则</h3>
+      <p>二元、三元方程组实时算出系数行列式 <math><mi>D</mi></math> 与各 <math><msub><mi>D</mi><mi>i</mi></msub></math>（高亮被替换的列），得 <math><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>D</mi><mi>i</mi></msub><mo>/</mo><mi>D</mi></math>；二元画两条直线、三元画三个平面看交点；<math><mi>D</mi><mo>=</mo><mn>0</mn></math> 时用秩判断无解或无穷多解。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="sect">第二章 · 矩阵及其运算</div>
+  <div class="grid">
+    <a class="card" href="./L1_矩阵乘法.html">
+      <span class="tag">L1</span>
+      <h3>矩阵乘法</h3>
+      <p>逐格演示矩阵乘法 <math><mi class="bm">C</mi><mo>=</mo><mi class="bm">A</mi><mi class="bm">B</mi></math> 的“行 × 列”过程：高亮当前行与列，一步步算出每个元素，看清乘法到底在做什么。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L3_二维线性变换.html">
+      <span class="tag">L3</span>
+      <h3>二维线性变换</h3>
+      <p>拖动向量 <math><mi class="bm">A</mi></math>、调 2×2 矩阵 <math><mi class="bm">H</mi></math>，实时看变换后的向量 <math><mi class="bm">B</mi><mo>=</mo><mi class="bm">H</mi><mi class="bm">A</mi></math> 与长度比，理解矩阵如何“作用”在向量上。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L4_三维线性变换.html">
+      <span class="tag">L4</span>
+      <h3>三维线性变换</h3>
+      <p>3×3 矩阵作用于三维向量，可用鼠标旋转/缩放场景，直观看到向量在空间中被拉伸、旋转、投影后的样子。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="sect">第三章 · 矩阵的初等变换与线性方程组</div>
+  <div class="grid">
+    <a class="card" href="./L14_逆矩阵初等行变换.html">
+      <span class="tag">L14</span>
+      <h3>逆矩阵 · 初等行变换求法</h3>
+      <p>对 <math><mo>[</mo><mi class="bm">A</mi><mo>&#x2223;</mo><mi class="bm">E</mi><mo>]</mo></math> 逐步做初等行变换，左块化成单位矩阵时右块即 <math><msup><mi class="bm">A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>；行变换顺序可以不同，结果唯一；某列主元位置及下方全为 0 时判定不可逆。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L9_高斯消元.html">
+      <span class="tag">L9</span>
+      <h3>高斯消元与行阶梯形</h3>
+      <p>逐步把增广矩阵化到行阶梯形、行最简形，并给出 <math><mi>R</mi><mo>(</mo><mi class="bm">A</mi><mo>)</mo></math>、<math><mi>R</mi><mo>(</mo><mi class="bm">A</mi><mo>|</mo><mi class="bm">b</mi><mo>)</mo></math> 与解的情况；“自己动手”模式可自选行变换，体会阶梯形不唯一、行最简形唯一。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="sect">第四章 · 向量组的线性相关性</div>
+  <div class="grid">
+    <a class="card" href="./L5_坐标基变换.html">
+      <span class="tag">L5</span>
+      <h3>坐标与基变换</h3>
+      <p>用三个点定义任意（可斜交）坐标系，读出同一个点在不同基下的坐标；可上传一张图片（如地图）作为底图，把抽象的基变换落到实景上。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L11_线性相关性与生成的向量空间.html">
+      <span class="tag">L11</span>
+      <h3>线性相关性与生成的向量空间</h3>
+      <p>拖动 2~3 个向量，实时判定线性相关 / 无关，并动态画出它们生成的向量空间（一条直线或整个平面 <math><msup><mi>ℝ</mi><mn>2</mn></msup></math>）；相关时给出一组线性关系。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L12_施密特正交化.html">
+      <span class="tag">L12</span>
+      <h3>施密特正交化</h3>
+      <p>给一组基，逐步演示投影、去掉投影得正交向量、再单位化的全过程，画出投影虚线与直角记号，直观看到 <math><msub><mi class="bm">b</mi><mn>2</mn></msub><mo>=</mo><msub><mi class="bm">a</mi><mn>2</mn></msub><mo>−</mo></math>投影向量 这一步。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="sect">第五章 · 相似矩阵及二次型</div>
+  <div class="grid">
+    <a class="card" href="./L10_特征值与特征向量.html">
+      <span class="tag">L10</span>
+      <h3>特征值与特征向量</h3>
+      <p>调 2×2 矩阵，看单位圆被映射成的椭圆，高亮“方向不变、只被拉伸”的特征方向，拉伸倍数即特征值 <math><mi>λ</mi></math>；复特征值时提示含旋转成分。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L13_矩阵对角化.html">
+      <span class="tag">L13</span>
+      <h3>矩阵对角化</h3>
+      <p>给出 <math><mi class="bm">A</mi><mo>=</mo><mi class="bm">P</mi><mi class="bm">Λ</mi><msup><mi class="bm">P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 的三个因子，看网格在 <math><msup><mi class="bm">A</mi><mi>k</mi></msup></math> 作用下沿特征方向各自伸缩，滑块看 <math><msup><mi class="bm">A</mi><mi>k</mi></msup></math>；只有一个线性无关特征向量时提示不可对角化。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L6_二次型与二次曲面.html">
+      <span class="tag">L6</span>
+      <h3>二次型与二次曲面</h3>
+      <p>调节参数观察椭球、单/双叶双曲面、抛物面、马鞍面、锥面等二次曲面的形状变化，把二次型与它的几何图形对应起来。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="sect">应用案例 · 线性代数在实际问题中的用法</div>
+  <div class="grid">
+    <a class="card" href="./L19_测地块面积.html">
+      <span class="tag">L19 · 第一章</span>
+      <h3>测地块面积 · 鞋带公式</h3>
+      <p>在图上依次点出地块顶点（可上传地图作底图并设比例尺），每条边与公共顶点构成的三角形面积是一个二阶行列式的一半，求和即多边形面积；顺、逆时针决定符号，凹多边形里正负项相互抵消。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L7_机械臂齐次变换.html">
+      <span class="tag">L7 · 第二章</span>
+      <h3>机械臂 · 齐次变换连乘</h3>
+      <p>每个关节的旋转与臂长写成一个齐次变换矩阵，多关节机械臂的末端位姿就是这些矩阵依次右乘；可增减关节、交换关节顺序，直观看到矩阵乘法不可交换。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L8_希尔密码.html">
+      <span class="tag">L8 · 第二章</span>
+      <h3>希尔密码 · 矩阵在密码学</h3>
+      <p>用密钥矩阵模 26 做加解密：涉及矩阵乘法、行列式、模逆与可逆性判定，是矩阵运算的一个有趣应用。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L20_邻接矩阵与通路计数.html">
+      <span class="tag">L20 · 第二章</span>
+      <h3>邻接矩阵与通路计数</h3>
+      <p>用邻接矩阵 <math><mi class="bm">A</mi></math> 表示地铁换乘、航线、社交关注等网络，<math><msup><mi class="bm">A</mi><mi>k</mi></msup></math> 的 <math><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></math> 元就是从 <math><mi>i</mi></math> 到 <math><mi>j</mi></math> 恰好走 <math><mi>k</mi></math> 步的通路条数；矩阵乘法的每一项对应一个中转站，通路可逐条列出并在图上高亮。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L17_化学方程式配平.html">
+      <span class="tag">L17 · 第四章</span>
+      <h3>化学方程式配平</h3>
+      <p>输入反应式，按元素原子守恒列出齐次方程组 <math><mi class="bm">A</mi><mi class="bm">x</mi><mo>=</mo><mn mathvariant="bold">0</mn></math>，化为行最简形求基础解系，得到最小正整数系数；基础解系含 0 个向量说明漏写了物质，含 2 个及以上说明配平不唯一。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L21_交通流量与电路网络.html">
+      <span class="tag">L21 · 第四章</span>
+      <h3>交通流量与电路网络</h3>
+      <p>路网每个路口“驶入 = 驶出”列非齐次方程组：无穷多解时自由未知量就是可自由调配的路段，再加流量非负约束求可行区间；总驶入 ≠ 总驶出时无解。电路部分用基尔霍夫定律求各支路电流，负值表示实际方向相反。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L18_最小二乘拟合直线.html">
+      <span class="tag">L18 · 第四章</span>
+      <h3>最小二乘拟合直线</h3>
+      <p>拖动实验数据点（弹簧伸长、伏安法测电阻、气温随海拔等），方程组 <math><mi class="bm">A</mi><mi class="bm">c</mi><mo>=</mo><mi class="bm">b</mi></math> 无解时解法方程 <math><msup><mi class="bm">A</mi><mi>T</mi></msup><mi class="bm">A</mi><mi class="bm">c</mi><mo>=</mo><msup><mi class="bm">A</mi><mi>T</mi></msup><mi class="bm">b</mi></math> 得最佳直线；可自己调一条直线比较残差平方和，看残差与 <math><mi class="bm">A</mi></math> 的列正交。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L22_马尔可夫链人口迁移.html">
+      <span class="tag">L22 · 第五章</span>
+      <h3>马尔可夫链 · 人口迁移</h3>
+      <p>城乡人口迁移、天气、共享单车站点间的流动：<math><msub><mi class="bm">x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi class="bm">A</mi><msub><mi class="bm">x</mi><mi>k</mi></msub></math>，长期分布趋于特征值 1 对应的特征向量，与初始分布无关；用对角化写出 <math><msup><mi class="bm">A</mi><mi>k</mi></msup></math>，另一个特征值决定收敛快慢。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L23_种群年龄结构预测.html">
+      <span class="tag">L23 · 第五章</span>
+      <h3>种群年龄结构预测 · Leslie 模型</h3>
+      <p>调各年龄组的繁殖率与存活率，逐代看年龄结构变化：长期增长率等于主特征值 <math><msub><mi>λ</mi><mn>1</mn></msub></math>（大于 1 增长、小于 1 衰退），稳定的年龄结构就是对应的特征向量，与初始数量无关。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L24_PageRank网页排序.html">
+      <span class="tag">L24 · 第五章</span>
+      <h3>PageRank 网页排序</h3>
+      <p>网页之间的链接写成链接矩阵，网页排名是 <math><mi class="bm">A</mi><mi class="bm">x</mi><mo>=</mo><mi class="bm">x</mi></math> 的解，即特征值 1 的特征向量；演示幂法迭代、悬挂网页和阻尼系数，看清“被重要网页链接”为何比“被很多网页链接”更重要。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+    <a class="card" href="./L25_主成分分析.html">
+      <span class="tag">L25 · 第五章</span>
+      <h3>主成分分析（PCA）</h3>
+      <p>二维数据的协方差矩阵 <math><mi class="bm">C</mi></math> 正交对角化，特征向量就是主成分方向；转动一条方向线，投影方差 <math><msup><mi class="bm">u</mi><mi>T</mi></msup><mi class="bm">C</mi><mi class="bm">u</mi></math> 在特征方向取最大、最小值（二次型的极值），把点投影到第一主成分上实现降维，并与最小二乘对比。</p>
+      <div class="foot">▶ 打开使用</div>
+    </a>
+  </div>
+
+  <div class="note">建议用电脑或平板的横屏浏览器打开，操作空间更充裕；手机也可使用。</div>
+
+  <footer>
+    © 北京信息科技大学 线性代数课程组 · 本页仅用于教学。<br>
+    网页开发维护：何迪
+  </footer>
+</div>
+
+<script>
+// ── 首页访问统计（PV+UV，与各工具同一套计数服务）──
+(function(){
+  var CNT_ENDPOINT = "https://fubian-d6g8u2u9d2f52010b-1475289034.ap-shanghai.app.tcloudbase.com/counter"; // 腾讯云 CloudBase 计数服务（国内可达）
+  var TOOL = "la-home";   // ← 线代站首页；带 la- 前缀与复变站 _home 区分（两站共用同一计数端点）
+  if(!CNT_ENDPOINT || CNT_ENDPOINT.indexOf("REPLACE-ME")>=0) return;
+  try{
+    var seenKey = "latool_seen:" + TOOL;
+    var first = localStorage.getItem(seenKey) ? 0 : 1;
+    if(first) localStorage.setItem(seenKey, "1");
+    var url = CNT_ENDPOINT + "?action=hit&tool=" + encodeURIComponent(TOOL) + "&first=" + first;
+    if(navigator.sendBeacon) navigator.sendBeacon(url);
+    else fetch(url, {mode:"no-cors", keepalive:true});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
