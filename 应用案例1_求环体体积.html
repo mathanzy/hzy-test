@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>环体体积 · 微积分交互实验室</title>
+<style>
+:root{--ink:#183b46;--muted:#627b7d;--paper:#f5f5ef;--line:#d7e1dc;--teal:#087e83;--orange:#d77b40}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1360px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(27px,4vw,42px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0}p{margin:6px 0;color:var(--muted)}a{color:var(--teal)}.eyebrow{font-size:12px;letter-spacing:3px;color:var(--teal);font-weight:700}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.tabs button{text-align:left;padding:13px 16px}.tabs small{display:block;opacity:.8}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:8px;background:white;padding:9px 11px}button{cursor:pointer}button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}label{display:block;margin-top:15px;font-weight:600}select,input[type=range]{width:100%}input[type=range]{accent-color:var(--teal)}output{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.plots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.plot{border:1px solid var(--line);border-radius:12px;background:#fafbf8;overflow:hidden;min-width:0}.plot h3{padding:10px 13px;border-bottom:1px solid var(--line)}canvas{display:block;width:100%;height:340px}#solid{touch-action:none}.caption{font-size:12px;padding:8px 12px;color:var(--muted)}.formula{background:#f1f6f3;border-left:3px solid var(--teal);padding:15px;overflow-x:auto;margin:10px 0}.formula math{font-size:clamp(19px,2.2vw,26px);min-width:max-content}.formula small{display:block;color:var(--muted);margin-bottom:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#f0f6f4;border-radius:10px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:clamp(17px,2.6vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.steps button{font-size:13px}.note{font-size:13px}.tag{font-size:12px;font-weight:700;color:var(--teal)}.legend{display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:5px}.derivation{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}.derivation math{font-size:clamp(17px,2vw,23px)}.derivation .formula{background:#fafbf8}.comparison{margin-top:16px}footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.controls h2,.full{grid-column:1/-1}}@media(max-width:620px){main{padding:12px}.plots,.tabs{grid-template-columns:1fr}.controls{display:block}.panel{padding:12px}canvas{height:300px}.metric{padding:8px}.steps button{padding:7px 3px}.formula{padding:10px}}
+</style></head><body><main>
+<header><a id="home" href="./index.html">← 返回工具箱</a><div class="eyebrow">CALCULUS LAB / 03 · TORUS</div><h1>定积分的应用 · 环体体积</h1><p>同一个圆域，两种微元，两条积分路径。</p></header>
+<div class="formula"><small>例题 P286 T15(3) · 圆域绕 x 轴旋转一周</small><math display="block"><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mi>y</mi><mo>−</mo><mn>5</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>16</mn><mo>,</mo><mspace width=".7em"/><mi>V</mi><mo>=</mo><mo>?</mo></math></div>
+<nav class="tabs" aria-label="求解方法"><button data-method="washer" class="active">01 对称性 · 垫片法<small>竖直微元 → 圆环薄片 · dx</small></button><button data-method="shell">02 柱壳法<small>水平微元 → 圆柱薄壳 · dy</small></button></nav>
+<div class="layout"><aside class="panel controls"><h2>实验参数</h2>
+<div><label for="R">圆心到旋转轴距离 R <output id="Rv"></output></label><input id="R" type="range" min="4.5" max="9" step=".25" value="5"></div>
+<div><label for="r">圆的半径 r <output id="rv"></output></label><input id="r" type="range" min="1" max="4" step=".25" value="4"></div>
+<div><label for="n">分割数量 n <output id="nv"></output></label><input id="n" type="range" min="2" max="80" value="12"></div>
+<div><label for="k">当前微元 i <output id="kv"></output></label><input id="k" type="range" min="1" max="12" value="6"></div>
+<div><label for="angle">旋转角度 θ <output id="av"></output></label><input id="angle" type="range" min="0" max="360" value="360"></div>
+<div><label for="view">空间图显示</label><select id="view"><option value="smooth">完整环体 + 高亮微元</option><option value="steps">离散微元近似</option><option value="single">仅当前微元</option></select></div>
+<div><label for="speed">动画速度 <output id="sv"></output></label><input id="speed" type="range" min=".25" max="2" step=".25" value="1"></div>
+<div class="full" style="margin-top:16px"><div class="row"><button class="primary" id="play">▶ 旋转演示</button><button id="reset">复位</button></div><p class="note">拖动空间图改变观察方向，或用方向键旋转。始终保持 R &gt; r，避免圆域与旋转轴相交。</p></div>
+</aside><article class="panel"><div class="tag" id="tag"></div><h2 id="heading"></h2><p id="intro"></p>
+<div class="steps"><button data-step="0">1 · 观察圆域</button><button data-step="1">2 · 提取微元</button><button data-step="2" class="active">3 · 累加求积</button></div>
+<div class="formula" id="general"></div>
+<div class="plots"><div class="plot"><h3 id="flatTitle"></h3><canvas id="flat" aria-label="圆域、旋转轴及积分微元"></canvas><div class="caption"><i class="legend"></i>橙色：选中微元 · 青绿色：圆域 · 虚线：对称或辅助线</div></div><div class="plot"><h3 id="solidTitle"></h3><canvas id="solid" tabindex="0" aria-label="可拖动观察的空间环体"></canvas><div class="caption" id="solidCaption">拖动观察环体中心孔及微元结构</div></div></div>
+<div class="metrics"><div class="metric"><small>精确体积 V</small><strong id="exact"></strong></div><div class="metric"><small>中点黎曼和 Vₙ</small><strong id="approx"></strong></div><div class="metric"><small>绝对误差 |Vₙ−V|</small><strong id="err"></strong></div></div>
+<h2>当前微元与定积分</h2><div class="formula" id="element"></div><div class="formula" id="specific"></div><p id="detail"></p><div class="row"><button id="double">分割数量 × 2</button><button id="next">下一个微元 →</button></div>
+<div class="derivation"><h2>公式推导 · 跟随课件思路</h2><div id="proof"></div></div>
+<div class="comparison"><h2>两种方法的结果验证</h2><div class="formula" id="compare"></div><p id="note" class="note"></p></div>
+</article></div><footer>微积分交互实验室 · 原生 HTML / Canvas / MathML · 无外部依赖 · 可离线运行</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), P=Math.PI,T=2*P;
+let method="washer",step=2,yaw=.62,pitch=.36,playing=false,raf=0,prev=0,progress=0;
+const fmt=v=>Number(v.toPrecision(7)).toString();
+const mi=x=>`<mi>${x}</mi>`,mn=x=>`<mn>${x}</mn>`,mo=x=>`<mo>${x}</mo>`,row=(...x)=>`<mrow>${x.join("")}</mrow>`,par=x=>row(mo("("),x,mo(")")),br=x=>row(mo("["),x,mo("]")),sq=x=>`<msup>${x}${mn(2)}</msup>`,sub=(x,i)=>`<msub>${x}${i}</msub>`,root=x=>`<msqrt>${x}</msqrt>`,frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`,diff=x=>row('<mi mathvariant="normal">d</mi>',mi(x)),int=(a,b)=>`<msubsup>${mo("∫")}${a}${b}</msubsup>`,pi=mi("π"),eq=mo("="),V=mi("V"),x=mi("x"),y=mi("y"),R=mi("R"),r=mi("r"),plus=mo("+"),minus=mo("−"),times=mo("·");
+function math(c){return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${c}</math>`}
+function put(id,c){let h=math(c);if($(id).innerHTML!==h && $(id)._value!==h){$(id).innerHTML=h;$(id)._value=h}}
+function state(){
+ let R=+$("R").value,r=+$("r").value,n=+$("n").value,k=Math.min(n,+$("k").value),washer=method==="washer",a=washer?0:R-r,b=washer?r:R+r,dx=(b-a)/n,l=a+(k-1)*dx,u=l+dx,m=(l+u)/2;
+ let h=t=>Math.sqrt(Math.max(0,r*r-(washer?t*t:(t-R)**2)));
+ let A=t=>washer?4*P*R*h(t):4*P*t*h(t);
+ let sum=0,other=0;for(let i=0;i<n;i++){sum+=A(a+(i+.5)*dx)*dx;let t=washer?R-r+(i+.5)*2*r/n:(i+.5)*r/n;other+=(washer?4*P*t*Math.sqrt(Math.max(0,r*r-(t-R)**2))*2*r/n:8*P*R*Math.sqrt(Math.max(0,r*r-t*t))*r/n)}
+ if(washer)sum*=2;
+ return {R,r,n,k,a,b,dx,l,u,m,h,A,sum,other,washer,exact:2*P*P*R*r*r,theta:+$("angle").value*P/180,view:$("view").value};
+}
+function canvas(id){let c=$(id),b=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(b.width*d));c.height=Math.max(1,Math.round(b.height*d));let g=c.getContext("2d");g.scale(d,d);return [g,b.width,b.height]}
+function path(g,p,fill,stroke,width=1,close=true,dash=[]){if(!p.length)return;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(close)g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.setLineDash(dash);g.stroke();g.setLineDash([])}}
+function label(g,t,x,y,color="#183b46",align="left",font="12px system-ui"){g.fillStyle=color;g.font=font;g.textAlign=align;g.fillText(t,x,y)}
+function flat(s){
+ let [g,w,h]=canvas("flat"),{R,r,washer,l,u,m,n,a,b,dx}=s,sc=Math.min((w-78)/(2*r+1.4),(h-65)/(R+r+.4)),X=t=>w/2+t*sc,Y=t=>h-34-t*sc;
+ let ink="#183b46",teal="#087e83",orange="#b9632e";
+ for(let i=Math.ceil(-r);i<=r;i++){path(g,[[X(i),Y(0)],[X(i),Y(R+r+.15)]],null,"#e2eae5",.7,false);label(g,i,X(i),Y(0)+17,"#627b7d","center")}
+ for(let i=1;i<=R+r;i++){path(g,[[X(-r-.3),Y(i)],[X(r+.3),Y(i)]],null,"#e2eae5",.7,false);if(i%2===0)label(g,i,X(-r-.45),Y(i)+4,"#627b7d","right")}
+ g.beginPath();g.arc(X(0),Y(R),r*sc,0,T);g.fillStyle="#83cbc34d";g.fill();
+ if(washer){g.beginPath();g.arc(X(0),Y(R),r*sc,-P/2,P/2);g.closePath();g.fillStyle="#43aaa34a";g.fill()}
+ if(step!==0){
+  for(let i=0;i<n;i++){let t=a+i*dx,mid=t+dx/2,z=s.h(mid),sel=i===s.k-1;if(step===1&&!sel)continue;g.fillStyle=sel?"#d77b4099":"#087e8310";g.strokeStyle=sel?orange:"#087e8348";g.lineWidth=sel?1.5:.7;
+   if(washer){for(let sign of [1,-1]){if(sign<0&&!sel)continue;let xx=sign>0?t:-t-dx;g.fillRect(X(xx),Y(R+z),dx*sc,2*z*sc);g.strokeRect(X(xx),Y(R+z),dx*sc,2*z*sc)}}
+   else{g.fillRect(X(-z),Y(t+dx),2*z*sc,dx*sc);g.strokeRect(X(-z),Y(t+dx),2*z*sc,dx*sc)}
+  }
+ }
+ g.beginPath();g.arc(X(0),Y(R),r*sc,0,T);g.strokeStyle=teal;g.lineWidth=2.4;g.stroke();
+ path(g,[[X(-r-.55),Y(0)],[X(r+.65),Y(0)]],null,ink,1.6,false);path(g,[[X(0),Y(0)+5],[X(0),Y(R+r+.35)]],null,ink,1.3,false);
+ path(g,[[X(-r-.15),Y(R)],[X(r+.15),Y(R)]],null,"#627b7d",.9,false,[4,4]);
+ label(g,"x",X(r+.65),Y(0)-6);label(g,"y",X(0)+7,Y(R+r+.35)+6);label(g,"O",X(0)-12,Y(0)+17);label(g,"R = "+fmt(R),X(0)+7,Y(R)+16);
+ if(step!==0){let z=s.h(m);if(washer){path(g,[[X(m),Y(0)],[X(m),Y(R+z)]],null,orange,1,false,[4,3]);label(g,"Δx",X(m),Y(0)-8,orange,"center");label(g,"R + √(r²−x²)",Math.min(w-120,X(m)+7),Math.max(15,Y(R+z)-8),orange);label(g,"R − √(r²−x²)",Math.min(w-120,X(m)+7),Y(R-z)+16,orange)}else{path(g,[[X(0),Y(0)],[X(0),Y(m)]],null,orange,1,false,[4,3]);label(g,"y",X(0)+7,(Y(0)+Y(m))/2,orange);label(g,"2√(r²−(y−R)²)",X(0),Math.max(15,Y(u)-8),orange,"center");label(g,"Δy",Math.min(w-23,X(z)+6),Y(m)+4,orange)}}
+}
+function solid(s){
+ let [g,w,h]=canvas("solid"),{R,r,washer,theta,view,l,u,m}=s;
+ let scale=Math.min(w*.83/(2*(R+r)+2*r*.35),h*.78/(2*(R+r)+2*r*.35));
+ function pr(p){let [x,y,z]=p,u=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw);return [w/2+u*scale,h/2-(y*Math.cos(pitch)-d*Math.sin(pitch))*scale,y*Math.sin(pitch)+d*Math.cos(pitch)]}
+ const pt=(x,r,t)=>[x,r*Math.cos(t),r*Math.sin(t)];
+ let faces=[];function face(p,sel,shade,edge=false){let q=p.map(pr);faces.push({q,z:q.reduce((a,b)=>a+b[2],0)/q.length,sel,shade,edge})}
+ let nt=Math.max(1,Math.ceil(theta/T*72));
+ function band(x0,x1,r0,r1,sel,cap=false){for(let j=0;j<nt;j++){let a=theta*j/nt,b=theta*(j+1)/nt;face([pt(x0,r0,a),pt(x1,r1,a),pt(x1,r1,b),pt(x0,r0,b)],sel,.55+.45*Math.cos((a+b)/2-.7),cap)}}
+ function washerBand(a,b,za,zb,sel,caps){band(a,b,R+za,R+zb,sel);band(a,b,R-za,R-zb,sel);if(caps){band(a,a,R-za,R+za,sel,true);band(b,b,R-zb,R+zb,sel,true)}if(theta<T-1e-5)for(let t of [0,theta])face([pt(a,R-za,t),pt(a,R+za,t),pt(b,R+zb,t),pt(b,R-zb,t)],sel,.8,true)}
+ function shellBand(a,b,za,zb,sel,caps){band(-za,-zb,a,b,sel,true);band(za,zb,a,b,sel,true);band(-za,za,a,a,sel,caps);band(-zb,zb,b,b,sel,caps);if(theta<T-1e-5)for(let t of [0,theta])face([pt(-za,a,t),pt(za,a,t),pt(zb,b,t),pt(-zb,b,t)],sel,.8,true)}
+ if(step===0){let q=Array.from({length:100},(_,i)=>{let a=T*i/100;return pr([r*Math.cos(a),R+r*Math.sin(a),0])});path(g,q,"#83cbc366","#087e83",1.5)}
+ else if(view==="single"||step===1){let z=s.h(m);if(washer){washerBand(l,u,z,z,true,true);washerBand(-u,-l,z,z,true,true)}else shellBand(l,u,z,z,true,true)}
+ else if(view==="steps"){for(let i=0;i<s.n;i++){let a=s.a+i*s.dx,b=a+s.dx,z=s.h((a+b)/2),sel=i===s.k-1;if(washer){washerBand(a,b,z,z,sel,true);washerBand(-b,-a,z,z,sel,true)}else shellBand(a,b,z,z,sel,true)}}
+ else{
+  // True continuous torus surface. Highlight the selected integration interval.
+  let nu=96;for(let i=0;i<nu;i++){let a=T*i/nu,b=T*(i+1)/nu,c=(a+b)/2,xx=r*Math.cos(c),yy=R+r*Math.sin(c),sel=washer?Math.abs(xx)>=l&&Math.abs(xx)<=u:yy>=l&&yy<=u;band(r*Math.cos(a),r*Math.cos(b),R+r*Math.sin(a),R+r*Math.sin(b),sel)}
+  if(theta<T-1e-5)for(let t of [0,theta]){let q=Array.from({length:96},(_,i)=>{let a=T*i/96;return pt(r*Math.cos(a),R+r*Math.sin(a),t)});face(q,false,.65,true)}
+ }
+ faces.sort((a,b)=>a.z-b.z);
+ for(let f of faces){let k=f.shade,base=f.sel?[215,123,64]:[40,151,147],rgb=base.map(v=>Math.round(v*(.68+.32*k)+22*(1-k)));path(g,f.q,`rgba(${rgb.join(",")},${view==="single"||step===1?.85:view==="steps"?.78:.93})`,f.sel?"#a85e3438":"#185e6230",.55)}
+ let p0=pr([-r-1.2,0,0]),p1=pr([r+1.2,0,0]);path(g,[p0,p1],null,"#183b46",1.3,false,[5,4]);label(g,"x",Math.min(w-15,p1[0]+7),p1[1]-5);
+ if(step!==0)label(g,washer?"对称圆环薄片 × 2":"同轴圆柱薄壳",12,h-12,"#a85e34");
+}
+function formulas(s){
+ let {R:rr,r:rad,washer,a,b,m,dx,n,k}=s, RN=mn(fmt(rr)),rn=mn(fmt(rad)),rsq=mn(fmt(rad*rad)),q=root(row(rsq,minus,sq(x))),z=root(row(rsq,minus,sq(par(row(y,minus,RN))))),d=diff(washer?"x":"y"),lo=mn(fmt(a)),hi=mn(fmt(b)),outer=row(RN,plus,q),inner=row(RN,minus,q);
+ let vdiff=washer?row(pi,br(row(sq(par(outer)),minus,sq(par(inner)))),d):row(mn(2),pi,y,times,mn(2),z,d);
+ put("general",row(diff("V"),eq,vdiff));
+ let selected=washer?row(mi("Δ"),V,mo("≈"),pi,br(row(sq(mn(fmt(rr+s.h(m)))),minus,sq(mn(fmt(rr-s.h(m)))))),times,mn(fmt(dx)),eq,mn(fmt(s.A(m)*dx))):row(mi("Δ"),V,mo("≈"),mn(2),pi,times,mn(fmt(m)),times,mn(fmt(2*s.h(m))),times,mn(fmt(dx)),eq,mn(fmt(s.A(m)*dx)));
+ put("element",selected);
+ let factor=washer?row(mn(2),pi):row(mn(4),pi);
+ let integrand=washer?br(row(sq(par(outer)),minus,sq(par(inner)))):row(y,z);
+ put("specific",row(V,eq,factor,int(lo,hi),integrand,d));
+ let proof=washer?[
+ ["① 写出上、下半圆",row(y,eq,RN,mo("±"),q)],
+ ["② 利用关于 y 轴的对称性，只积分右半圆，再乘 2",row(V,eq,mn(2),pi,int(mn(0),rn),br(row(sq(par(outer)),minus,sq(par(inner)))),diff("x"))],
+ ["③ 平方差化简，剩下四分之一圆面积",row(V,eq,mn(fmt(8*rr)),pi,int(mn(0),rn),q,diff("x"))],
+ ["④ 代入四分之一圆面积",row(V,eq,mn(fmt(8*rr)),pi,times,frac(row(pi,sq(rn)),mn(4)),eq,mn(fmt(2*rr*rad*rad)),sq(pi))]
+ ]:[
+ ["① 水平微元的长度（圆柱壳沿 x 方向的长度）",row(mi("L"),par(y),eq,mn(2),z)],
+ ["② 周长 × 长度 × 厚度",row(diff("V"),eq,mn(2),pi,y,times,mn(2),z,diff("y"))],
+ ["③ 建立定积分",row(V,eq,mn(4),pi,int(mn(fmt(rr-rad)),mn(fmt(rr+rad))),y,z,diff("y"))],
+ ["④ 令 y−R = r sin t，利用奇函数积分为零",row(y,minus,RN,eq,rn,mi("sin"),mi("t"),mo(","),diff("y"),eq,rn,mi("cos"),mi("t"),diff("t"))],
+ ["⑤ 换元并化简",row(V,eq,mn(fmt(4*rad*rad)),pi,int(row(minus,frac(pi,mn(2))),frac(pi,mn(2))),par(row(RN,plus,rn,mi("sin"),mi("t"))),sq(mi("cos")),mi("t"),diff("t"))],
+ ["⑥ 积分结果",row(V,eq,mn(fmt(2*rr*rad*rad)),sq(pi))]
+ ];
+ // cos² t is represented as a squared function name followed by its argument.
+ let h=proof.map(([t,c])=>`<div class="formula"><small>${t}</small>${math(c)}</div>`).join("");if($("proof")._value!==h){$("proof").innerHTML=h;$("proof")._value=h}
+ put("compare",row(sub(V,mi("垫片")),eq,sub(V,mi("柱壳")),eq,mn(2),sq(pi),R,sq(r),eq,mn(fmt(2*rr*rad*rad)),sq(pi),mo("≈"),mn(fmt(s.exact))));
+ $("detail").textContent=washer?`第 ${k} 个右侧微元：x* = ${fmt(m)}，Δx = ${fmt(dx)}；外半径 ${fmt(rr+s.h(m))}，内半径 ${fmt(rr-s.h(m))}。左侧有一个对称微元，因此这一对的近似体积为 ${fmt(2*s.A(m)*dx)}。`:`第 ${k} 个微元：y* = ${fmt(m)}，Δy = ${fmt(dx)}；周长 ${fmt(2*P*m)}，柱壳长度 ${fmt(2*s.h(m))}。`;
+ $("note").textContent=`相同分割数量 n = ${n} 时，另一方法的中点近似为 ${fmt(s.other)}。两种黎曼和均趋向相同精确体积。所有数值对应完整 360° 旋转。`;
+}
+function update(){
+ $("k").max=$("n").value;let s=state();
+ for(let id of ["R","r","n"])$(id+"v").textContent=$(id).value;
+ $("kv").textContent=s.k+" / "+s.n;$("av").textContent=$("angle").value+"°";$("sv").textContent=$("speed").value+"×";
+ $("exact").textContent=fmt(s.exact);$("approx").textContent=fmt(s.sum);$("err").textContent=fmt(Math.abs(s.sum-s.exact));
+ formulas(s);flat(s);solid(s);
+}
+function stop(){playing=false;cancelAnimationFrame(raf);$("play").textContent="▶ 旋转演示"}
+function setStep(i){step=i;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===i));$("view").value=i===1?"single":"smooth";$("angle").value=i===0?0:360;update()}
+function switchMethod(m){stop();method=m;let w=m==="washer";document.querySelectorAll("[data-method]").forEach(b=>{b.classList.toggle("active",b.dataset.method===m);b.setAttribute("aria-pressed",b.dataset.method===m)});$("tag").textContent=w?"01 / WASHER METHOD":"02 / SHELL METHOD";$("heading").textContent=w?"利用对称性 · 圆环垫片法":"柱壳法 · 水平矩形微元";$("intro").textContent=w?"圆域位于 x 轴上方，竖直微元旋转后得到有内孔的圆环薄片。关于 y 轴对称，只需计算右半部分，再乘 2。":"取水平矩形，绕 x 轴旋转得到同轴圆柱壳。半径是 y，长度是圆内水平弦长，厚度是 dy。";$("flatTitle").textContent=w?"01 · 竖直分割与对称微元":"01 · 水平分割与弦长";$("solidTitle").textContent=w?"02 · 圆环垫片与环体":"02 · 同轴柱壳与环体";setStep(2)}
+document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>switchMethod(b.dataset.method));
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{stop();setStep(+b.dataset.step)});
+for(let id of ["R","r","n","k","angle","view","speed"])$(id).oninput=()=>{if(id!=="speed")stop();if(id==="angle"&&step===0){step=2;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===2))}update()};
+$("double").onclick=()=>{stop();$("n").value=Math.min(80,+$("n").value*2);update()};
+$("next").onclick=()=>{stop();$("k").value=+$("k").value%+$("n").value+1;update()};
+$("reset").onclick=()=>{stop();$("R").value=5;$("r").value=4;$("n").value=12;$("k").value=6;$("speed").value=1;yaw=.62;pitch=.36;switchMethod(method)};
+function frame(t){if(!playing)return;progress+=Math.min(60,t-prev)*.09*+$("speed").value;prev=t;$("angle").value=Math.min(360,Math.round(progress));update();if(progress>=360)stop();else raf=requestAnimationFrame(frame)}
+$("play").onclick=()=>{if(playing){stop();return}if(step===0)setStep(2);progress=+$("angle").value;if(progress>=360)progress=0;playing=true;prev=performance.now();$("play").textContent="Ⅱ 暂停";raf=requestAnimationFrame(frame)};
+let drag=null,cv=$("solid");cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*.012));drag=[e.clientX,e.clientY];solid(state())};for(let ev of ["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(ev,()=>drag=null);
+cv.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();yaw+=e.key==="ArrowRight"?.1:e.key==="ArrowLeft"?-.1:0;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.key==="ArrowDown"?.1:e.key==="ArrowUp"?-.1:0)));solid(state())};
+let resize;window.addEventListener("resize",()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(update)});if(location.protocol==="file:")$("home").hidden=true;switchMethod("washer");
+</script></body></html>
