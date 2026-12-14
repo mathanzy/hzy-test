@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>定积分的思想 · 微积分实验室</title><style>
+:root{--ink:#183b46;--muted:#627b7d;--paper:#f5f5ef;--line:#d7e1dc;--teal:#087e83;--orange:#d77b40}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1340px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(26px,4vw,42px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0}p{margin:6px 0;color:var(--muted)}a{color:var(--teal)}.eyebrow,.tag{font-size:12px;letter-spacing:2px;color:var(--teal);font-weight:700}.tabs,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.tabs button{text-align:left;padding:13px}.tabs small{display:block;opacity:.8}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:white;padding:8px 10px}button{cursor:pointer}button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}label{display:block;margin-top:14px;font-weight:600}select,input[type=range],input[type=number]{width:100%}input[type=range]{accent-color:var(--teal)}output{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plots{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin:15px 0}.plot{border:1px solid var(--line);border-radius:12px;background:#fafbf8;overflow:hidden;min-width:0}.plot h3{padding:10px 13px;border-bottom:1px solid var(--line)}svg{display:block;width:100%;height:auto}.caption{font-size:12px;padding:8px 12px;color:var(--muted)}.formula{background:#f1f6f3;border-left:3px solid var(--teal);padding:13px 15px;overflow-x:auto;margin:10px 0}.formula math{font-size:clamp(18px,2.2vw,25px);min-width:max-content}.formula small{display:block;color:var(--muted);margin-bottom:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#f0f6f4;border-radius:10px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:clamp(17px,2.6vw,27px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{font-size:13px}.error{color:#a33427;font-size:13px}.legend{display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:5px}footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:950px){.layout{grid-template-columns:1fr}}@media(max-width:620px){main{padding:12px}.plots,.tabs{grid-template-columns:1fr}.tabs{gap:5px}.panel{padding:12px}.steps button{padding:7px 3px;font-size:12px}.metric{padding:7px}.formula{padding:10px}}
+
+.steps{grid-template-columns:repeat(4,1fr)}.steps button{text-align:left}.steps small{display:block;opacity:.8}.tablewrap{overflow:auto;max-height:280px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:#f1f6f3}tr.sel{background:#fae8d8}tr[data-i]{cursor:pointer}.plots{grid-template-columns:1.3fr 1fr}.progress{height:7px;background:#e1e8e3;border-radius:8px;overflow:hidden}.progress span{display:block;background:var(--teal);height:100%}button:disabled{opacity:.45;cursor:default} @media(max-width:620px){.plots{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main><header><a id="home" href="./index.html">← 返回工具箱</a><div class="eyebrow">CALCULUS LAB / 07 · RIEMANN SUM</div><h1>定积分的思想 · 曲边梯形面积</h1><p>化曲为直，以直代曲。从一个小矩形出发，理解有限求和如何走向定积分。</p></header>
+<nav class="steps" aria-label="教学阶段"><button data-step="0">01 · 分割<small>Divide</small></button><button data-step="1">02 · 近似<small>Approximate</small></button><button data-step="2">03 · 求和<small>Sum</small></button><button data-step="3">04 · 求极限<small>Limit</small></button></nav>
+<div class="layout"><aside class="panel"><h2>实验参数</h2><label for="example">函数案例</label><select id="example"><option value="0">抛物线 y = x²</option><option value="1">直线 y = x + 1</option><option value="2">正弦 y = sin x</option><option value="3">波形 y = 2 − cos x</option><option value="4">根式 y = √x</option></select><label>积分区间 [a,b]</label><div class="two"><input id="a" type="number" step="any" aria-label="下限"><input id="b" type="number" step="any" aria-label="上限"></div><p id="domain" class="note"></p><p id="error" class="error" role="alert"></p><label for="n">分割数量 n <output id="nv"></output></label><input type="range" id="n" min="1" max="256" value="4"><div class="row"><button id="double">分割 × 2</button><button id="half">分割 ÷ 2</button></div><label for="sample">取样位置 ξᵢ</label><select id="sample"><option value="0">左端点</option><option value=".5" selected>中点</option><option value="1">右端点</option><option value="custom">自由取样（统一相对位置）</option></select><div id="customBox" hidden><label for="custom">相对位置 <output id="cv"></output></label><input id="custom" type="range" min="0" max="1" step=".01" value=".3"></div><label for="i">当前微元 i <output id="iv"></output></label><input id="i" type="range" min="1" max="4" value="2"><label for="speed">播放速度 <output id="sv"></output></label><input id="speed" type="range" min=".5" max="3" step=".25" value="1"><div class="row" style="margin-top:15px"><button class="primary" id="play">▶ 播放本阶段</button><button id="reset">复位</button></div><div class="row" style="margin-top:8px"><button id="tour">▶ 完整演示</button><button id="next">下一阶段 →</button></div><p class="note">点击主图或求和表可选取微元。播放可随时暂停；第四阶段自动加密分割。</p></aside>
+<article class="panel"><div class="tag" id="tag"></div><h2 id="title"></h2><p id="intro"></p><div id="formula" class="formula"></div><div class="plots"><div class="plot"><h3>01 · 曲边梯形与矩形逼近</h3><svg id="region" viewBox="0 0 540 350" role="img" aria-label="曲边梯形与矩形分割"></svg><div class="caption"><i class="legend"></i>橙色：当前微元 · 青绿：真实区域及近似矩形</div></div><div class="plot"><h3 id="detailTitle">02 · 微元局部放大</h3><svg id="detail" viewBox="0 0 420 350" role="img" aria-label="局部微元或收敛图"></svg><div class="caption" id="detailCaption"></div></div></div>
+<div class="metrics"><div class="metric"><small>解析面积 A</small><strong id="exact"></strong></div><div class="metric"><small id="sumLabel">当前近似 Sₙ</small><strong id="sum"></strong></div><div class="metric"><small>绝对误差 |Sₙ − A|</small><strong id="err"></strong></div></div><div id="accum" hidden><h3>累加进度 <output id="progressText"></output></h3><div class="progress"><span id="progressBar"></span></div></div>
+<h2 style="margin-top:18px">从几何直观到数学表达</h2><div class="formula" id="local"></div><p id="localText"></p><div class="formula" id="specific"></div>
+<section id="tableSection" hidden><h2>矩形面积逐项求和</h2><div class="tablewrap"><table><thead><tr><th>i</th><th>ξᵢ</th><th>f(ξᵢ)</th><th>Δx</th><th>矩形面积</th><th>累计面积</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<h2 style="margin-top:20px">不同取样方式的比较</h2><div class="plot"><svg id="compare" viewBox="0 0 700 220" role="img" aria-label="左端点、中点、右端点面积比较"></svg><div class="caption">虚线表示真实面积。对于非单调函数，左、右端点和不一定分别是下界与上界。</div></div>
+<div style="border-top:1px solid var(--line);padding-top:14px;margin-top:16px"><h2>思考与验证</h2><p id="question"></p><button id="answerBtn">显示解析</button><p id="answer" hidden></p></div></article></div><footer>微积分交互实验室 · HTML / SVG / MathML · 单文件 · 无外部依赖 · 可离线运行</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), P=Math.PI, fmt=x=>Number(x.toPrecision(7)).toString(), ink="#183b46", teal="#087e83", orange="#d77b40", muted="#627b7d";
+const cases=[
+{f:x=>x*x,F:x=>x**3/3,a:0,b:2,min:-3,max:3,expr:"<msup><mi>x</mi><mn>2</mn></msup>"},
+{f:x=>x+1,F:x=>x*x/2+x,a:0,b:2,min:-1,max:4,expr:"<mi>x</mi><mo>+</mo><mn>1</mn>"},
+{f:Math.sin,F:x=>-Math.cos(x),a:0,b:P,min:0,max:P,expr:"<mi>sin</mi><mi>x</mi>"},
+{f:x=>2-Math.cos(x),F:x=>2*x-Math.sin(x),a:0,b:2*P,min:0,max:2*P,expr:"<mn>2</mn><mo>−</mo><mi>cos</mi><mi>x</mi>"},
+{f:Math.sqrt,F:x=>2*x**1.5/3,a:0,b:4,min:0,max:9,expr:"<msqrt><mi>x</mi></msqrt>"}];
+const mi=x=>`<mi>${x}</mi>`, mn=x=>`<mn>${x}</mn>`, mo=x=>`<mo>${x}</mo>`, r=(...x)=>`<mrow>${x.join("")}</mrow>`, sub=(a,b)=>`<msub>${a}${b}</msub>`, frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`, M=(...x)=>`<math display="block">${x.join("")}</math>`, int=(a,b)=>`<msubsup><mo>∫</mo>${a}${b}</msubsup>`, sig=k=>`<munderover><mo>∑</mo>${r(mi("i"),mo("="),mn(1))}${k}</munderover>`, lim=`<munder><mi mathvariant="normal">lim</mi>${r(mi("n"),mo("→"),mo("∞"))}</munder>`;
+const dx=r(mi("Δ"),mi("x")), xi=sub(mi("ξ"),mi("i")), fxi=r(mi("f"),mo("("),xi,mo(")")), sn=sub(mi("S"),mi("n")), term=r(fxi,dx), eq=mo("=");
+const copy=[
+["01 / DIVIDE","分割：把复杂区域拆成小块","将 [a,b] 等分为 n 个小区间，曲边梯形也随之被分成 n 个窄小的曲边梯形。","为什么增加 n 会让分割更细？","在固定区间内，Δx=(b−a)/n，因此 n 越大，最大分割宽度越小。"],
+["02 / APPROXIMATE","近似：以小矩形代替曲边小块","在每个小区间任取一点 ξᵢ，用函数值 f(ξᵢ) 作为矩形的高度。","取样点必须是中点吗？","不必。左端点、右端点或任意区间内的点都可以；连续函数的黎曼和在分割宽度趋于零时有相同极限。"],
+["03 / SUM","求和：将小矩形面积逐项累加","从左到右累加矩形面积。有限个矩形的和通常只是原区域面积的近似值。","矩形面积之和一定小于真实面积吗？","不一定。取样位置和函数形状决定高估或低估；中点法也不保证始终精确。"],
+["04 / LIMIT","求极限：让近似面积趋于真实面积","不断增加 n，使 Δx 趋于 0。连续非负函数的黎曼和收敛到定积分，也就是曲边梯形的面积。","n=256 时就等于定积分了吗？","不一定。有限分割仍是近似，定积分是 n→∞ 时的极限；个别函数及取样方式可能恰好精确。"]];
+let step=0,k=0,timer=null,mode="",hit=null;
+function state(){const e=cases[+$("example").value],a=$("a").valueAsNumber,b=$("b").valueAsNumber,n=+$("n").value,p=$("sample").value==="custom"?+$("custom").value:+$("sample").value;
+if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||a<e.min||b>e.max||b-a<1e-9)return null;
+const h=(b-a)/n,i=Math.min(n,+$("i").value),rows=[];let s=0;
+for(let j=0;j<n;j++){let l=a+j*h,u=a+(j+1)*h,x=l+p*h,y=Math.max(0,e.f(x)),area=y*h;s+=area;rows.push({l,u,x,y,area,s})}
+return {e,a,b,n,p,h,i,rows,s,A:e.F(b)-e.F(a)}}
+const seq=(a,b,n,f)=>Array.from({length:n+1},(_,j)=>f(a+(b-a)*j/n));
+const line=(x,y,X,Y,c=ink,w=1,d="")=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}" fill="none" stroke-dasharray="${d}"/>`;
+const path=(pts,c=teal,w=2,fill="none",close=false)=>`<path d="${pts.map((p,j)=>(j?"L":"M")+p.join(" ")).join(" ")}${close?"Z":""}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const text=(x,y,t,c=ink,size=12,anchor="middle")=>`<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}" font-family="system-ui">${t}</text>`;
+const dot=(x,y,c=orange)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`;
+function graph(z){let {e,a,b,n,rows,i}=z,top=Math.max(...seq(a,b,400,e.f),.00001)*1.18, X=x=>55+(x-a)/(b-a)*450,Y=y=>285-y/top*235,pts=seq(a,b,400,x=>[X(x),Y(e.f(x))]),g="";
+hit={a,b};for(let j=0;j<=4;j++){let y=top*j/4;g+=line(55,Y(y),505,Y(y),"#dfe7e2")+text(47,Y(y)+4,fmt(y),muted,10,"end")}
+g+=path([[55,285],...pts,[505,285]],"none",0,"#83cbc34d",true);
+for(let j=0;j<n;j++){let q=rows[j],sel=j===i-1,show=step>=2||(step===1&&sel);
+if(show)g+=`<rect x="${X(q.l)}" y="${Y(q.y)}" width="${450/n}" height="${285-Y(q.y)}" fill="${sel?"#d77b4099":step===2&&j<k?"#087e8355":"#83cbc327"}" stroke="${sel?orange:"#087e8380"}" stroke-width="${sel?1.8:.65}"/>`;
+if(step===0)g+=line(X(q.l),285,X(q.l),Y(e.f(q.l)),sel?orange:teal,sel?1.8:.8,"4 3");
+}
+if(step===0)g+=line(505,285,505,Y(e.f(b)),teal,1,"4 3");
+g+=path(pts,teal,2.8)+line(43,285,522,285)+line(55,296,55,32)+text(524,280,"x")+text(47,27,"y")+text(55,305,"a = "+fmt(a),ink,11)+text(505,305,"b = "+fmt(b),ink,11);
+if(n<=8)for(let j=1;j<n;j++)g+=text(X(rows[j].l),304,"x"+j,muted,10);
+let q=rows[i-1];if(step>0)g+=dot(X(q.x),Y(q.y))+line(X(q.x),Y(q.y),X(q.x),285,orange,1,"4 3");
+g+=text(280,332,"Δx = "+fmt(z.h)+"   ·   n = "+n,muted,12);$("region").innerHTML=g}
+function detail(z){let q=z.rows[z.i-1],g="",{e,h}=z;
+if(step===3){$("detailTitle").textContent="02 · 收敛过程";let ns=[1,2,4,8,16,32,64,128,256],ss=ns.map(n=>sumAt(z,n,z.p)),vmin=Math.min(...ss,z.A),vmax=Math.max(...ss,z.A),pad=Math.max((vmax-vmin)*.15,Math.abs(z.A)*.001,1e-9),lo=vmin-pad,hi=vmax+pad,X=n=>52+Math.log2(n)/8*330,Y=v=>280-(v-lo)/(hi-lo)*220;
+for(let j=0;j<=4;j++){let v=lo+(hi-lo)*j/4;g+=line(52,Y(v),382,Y(v),"#dfe7e2")+text(46,Y(v)+4,fmt(v),muted,9,"end")}
+g+=line(52,Y(z.A),382,Y(z.A),orange,1.7,"5 4")+path(ns.map((n,j)=>[X(n),Y(ss[j])]),teal,2.5)+ns.map((n,j)=>dot(X(n),Y(ss[j]),teal)).join("")+dot(X(z.n),Y(z.s))+line(52,280,388,280)+line(52,280,52,50);
+for(let n of [1,4,16,64,256])g+=text(X(n),300,n,muted,11);g+=text(210,325,"Partition count n (log₂ scale)",muted,11)+text(210,25,"A = "+fmt(z.A),orange);
+$("detailCaption").textContent="青色为不同分割数量的黎曼和，橙色点为当前设置，虚线为解析面积。纵轴为局部缩放。";
+}else{ $("detailTitle").textContent="02 · 微元局部放大";let max=Math.max(...seq(q.l,q.u,80,e.f),q.y,.00001)*1.2,X=x=>65+(x-q.l)/h*280,Y=y=>270-y/max*210,pts=seq(q.l,q.u,100,x=>[X(x),Y(e.f(x))]);
+g+=path([[65,270],...pts,[345,270]],teal,1.5,"#83cbc34d",true);
+if(step>0){g+=`<rect x="65" y="${Y(q.y)}" width="280" height="${270-Y(q.y)}" fill="#d77b4066" stroke="${orange}" stroke-width="1.5"/>`+line(X(q.x),Y(q.y),X(q.x),270,orange,1,"4 3")+dot(X(q.x),Y(q.y))+text(205,Math.max(45,Y(q.y)-12),"f(ξᵢ) = "+fmt(q.y),orange);}
+g+=path(pts,teal,2.5)+line(65,270,345,270)+text(65,291,"xᵢ₋₁")+text(345,291,"xᵢ")+line(65,310,345,310,muted)+line(65,305,65,315,muted)+line(345,305,345,315,muted)+text(205,333,"Δx = "+fmt(h),muted);
+$("detailCaption").textContent=step===0?"当前小区间的真实曲边区域。横纵轴分别缩放以便观察。":"橙色矩形与真实曲边区域叠加对比。横纵轴分别缩放，不表示等比例几何图。";}
+$("detail").innerHTML=g}
+function sumAt(z,n,p){let h=(z.b-z.a)/n,s=0;for(let j=0;j<n;j++)s+=Math.max(0,z.e.f(z.a+(j+p)*h))*h;return s}
+function compare(z){let vals=[sumAt(z,z.n,0),sumAt(z,z.n,.5),sumAt(z,z.n,1)],max=Math.max(z.A,...vals,1e-12)*1.2,Y=v=>174-v/max*140,g=line(45,174,665,174);
+vals.forEach((v,j)=>{let x=100+j*205;g+=`<rect x="${x}" y="${Y(v)}" width="100" height="${174-Y(v)}" rx="4" fill="${z.p===[0,.5,1][j]?orange:"#83cbc3"}"/>`+text(x+50,Y(v)-8,fmt(v),ink,12)+text(x+50,198,["Left","Midpoint","Right"][j],muted)});
+g+=line(45,Y(z.A),665,Y(z.A),teal,1.6,"5 4")+text(665,Math.max(13,Y(z.A)-7),"A",teal,11,"end");$("compare").innerHTML=g}
+function update(){let n=+$("n").value;$("i").max=n;$("nv").textContent=n;$("iv").textContent=$("i").value+" / "+n;$("sv").textContent=$("speed").value+"×";$("customBox").hidden=$("sample").value!=="custom";$("cv").textContent=$("custom").value;
+const z=state();if(!z){$("error").textContent="请输入允许范围内的有效区间（下限小于上限，宽度至少 10⁻⁹）。";for(let id of ["region","detail","compare","formula","local","specific","rows","localText"])$(id).innerHTML="";for(let id of ["exact","sum","err"])$(id).textContent="—";$("accum").hidden=true;hit=null;return}
+$("error").textContent="";k=Math.min(k,n);let q=z.rows[z.i-1],partial=step===2?k?z.rows[k-1].s:0:z.s;
+$("exact").textContent=fmt(z.A);$("sum").textContent=step<2?"—":fmt(partial);$("err").textContent=step<2?"—":fmt(Math.abs(partial-z.A));$("sumLabel").textContent=step===2?"累计面积 Sₖ":"当前近似 Sₙ";
+$("accum").hidden=step!==2;$("progressText").textContent=k+" / "+n;$("progressBar").style.width=100*k/n+"%";
+$("formula").innerHTML=[M(dx,eq,frac(r(mi("b"),mo("−"),mi("a")),mi("n")),mo(","),sub(mi("x"),mi("i")),eq,mi("a"),mo("+"),mi("i"),dx),M(sub(r(mi("Δ"),mi("A")),mi("i")),mo("≈"),term),M(sn,eq,sig(mi("n")),term),M(mi("A"),eq,lim,sig(mi("n")),term,eq,int(mi("a"),mi("b")),mi("f"),mo("("),mi("x"),mo(")"),mi("d"),mi("x"))][step];
+$("local").innerHTML=step===0?M(dx,eq,frac(r(mn(fmt(z.b)),mo("−"),mn(fmt(z.a))),mn(n)),mo("≈"),mn(fmt(z.h))):M(sub(mi("R"),mn(z.i)),eq,mn(fmt(q.y)),mo("×"),mn(fmt(z.h)),mo("≈"),mn(fmt(q.area)));
+$("localText").textContent=`第 ${z.i} 个小区间：[${fmt(q.l)}, ${fmt(q.u)}]；取样点 ξᵢ = ${fmt(q.x)}，函数值 f(ξᵢ) = ${fmt(q.y)}。`;
+$("specific").innerHTML=step<2?M(mi("y"),eq,z.e.expr):step===2?M(sub(mi("S"),mn(k)),eq,k?sig(mn(k)):"<mn>0</mn>",...(k?[term]:[]),mo("≈"),mn(fmt(partial))):M(mi("A"),eq,int(mn(fmt(z.a)),mn(fmt(z.b))),z.e.expr,mi("d"),mi("x"),mo("≈"),mn(fmt(z.A)));
+$("tableSection").hidden=step!==2;$("rows").innerHTML=step===2?z.rows.slice(0,k).map((q,j)=>`<tr data-i="${j+1}" class="${j+1===z.i?"sel":""}">${[j+1,q.x,q.y,z.h,q.area,q.s].map(v=>`<td>${fmt(v)}</td>`).join("")}</tr>`).join(""):"";
+graph(z);detail(z);compare(z)}
+function setStep(s){step=s;k=+$("n").value;document.querySelectorAll("[data-step]").forEach(b=>{b.classList.toggle("active",+b.dataset.step===s);b.setAttribute("aria-pressed",+b.dataset.step===s)});["tag","title","intro","question","answer"].forEach((id,j)=>$(id).textContent=copy[s][j]);$("answer").hidden=true;$("answerBtn").textContent="显示解析";$("next").disabled=s===3;update()}
+function stop(){clearTimeout(timer);timer=null;mode="";$("play").textContent="▶ 播放本阶段";$("tour").textContent="▶ 完整演示"}
+function schedule(){timer=setTimeout(tick,650/+$("speed").value)}
+function tick(){if(!mode)return;let n=+$("n").value,done=false;
+if(step===0||step===3){if(n>= (step===0?16:256))done=true;else{$("n").value=Math.min(step===0?16:256,n*2);k=+$("n").value}}
+else if(step===1){if(+$("i").value>=n)done=true;else $("i").value=+$("i").value+1}
+else{if(k>=n)done=true;else{k++;$("i").value=k}}
+if(done){if(mode==="tour"&&step<3){setStep(step+1);if(step===1)$("i").value=1;if(step===2)k=0;update();schedule()}else stop();return}update();schedule()}
+function start(m){if(mode){stop();return}if(!state())return;mode=m;if(m==="tour"){ $("n").value=2;setStep(0)}else if(step===0||step===3){$("n").value=1;k=1}else if(step===1)$("i").value=1;else{k=0;$("i").value=1}
+$(m==="tour"?"tour":"play").textContent="Ⅱ 暂停";update();schedule()}
+function defaults(){stop();let e=cases[+$("example").value];$("a").value=e.a;$("b").value=e.b;$("domain").textContent="允许范围：["+fmt(e.min)+", "+fmt(e.max)+"]";k=+$("n").value;update()}
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{stop();setStep(+b.dataset.step)});
+$("next").onclick=()=>{stop();setStep(Math.min(3,step+1))};$("example").onchange=defaults;
+for(let id of ["a","b","n","sample","custom","i"])$(id).oninput=()=>{stop();k=+$("n").value;update()};
+$("speed").oninput=update;$("double").onclick=()=>{stop();$("n").value=Math.min(256,+$("n").value*2);k=+$("n").value;update()};$("half").onclick=()=>{stop();$("n").value=Math.max(1,Math.floor(+$("n").value/2));k=+$("n").value;update()};
+$("play").onclick=()=>start("stage");$("tour").onclick=()=>start("tour");
+$("region").onclick=ev=>{if(!hit)return;let b=$("region").getBoundingClientRect(),x=(ev.clientX-b.left)*540/b.width;if(x<55||x>505)return;stop();$("i").value=Math.min(+$("n").value,Math.floor((x-55)/450*+$("n").value)+1);update()};
+$("rows").onclick=ev=>{let tr=ev.target.closest("tr[data-i]");if(tr){stop();$("i").value=tr.dataset.i;update()}};
+$("answerBtn").onclick=()=>{$("answer").hidden=!$("answer").hidden;$("answerBtn").textContent=$("answer").hidden?"显示解析":"收起解析"};
+$("reset").onclick=()=>{stop();$("example").value=0;$("n").value=4;$("i").value=2;$("sample").value=".5";$("custom").value=.3;$("speed").value=1;defaults();setStep(0)};
+if(location.protocol==="file:")$("home").hidden=true;defaults();setStep(0);
+</script></body></html>
