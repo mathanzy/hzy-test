@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平面曲线弧长 · 微积分实验室</title>
+<style>
+:root{--ink:#183b46;--muted:#627b7d;--paper:#f5f5ef;--line:#d7e1dc;--teal:#087e83;--orange:#d77b40}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1340px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(26px,4vw,42px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0}p{margin:6px 0;color:var(--muted)}a{color:var(--teal)}.eyebrow,.tag{font-size:12px;letter-spacing:2px;color:var(--teal);font-weight:700}.tabs,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.tabs button{text-align:left;padding:13px}.tabs small{display:block;opacity:.8}.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:white;padding:8px 10px}button{cursor:pointer}button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}label{display:block;margin-top:14px;font-weight:600}select,input[type=range],input[type=number]{width:100%}input[type=range]{accent-color:var(--teal)}output{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plots{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin:15px 0}.plot{border:1px solid var(--line);border-radius:12px;background:#fafbf8;overflow:hidden;min-width:0}.plot h3{padding:10px 13px;border-bottom:1px solid var(--line)}svg{display:block;width:100%;height:auto}.caption{font-size:12px;padding:8px 12px;color:var(--muted)}.formula{background:#f1f6f3;border-left:3px solid var(--teal);padding:13px 15px;overflow-x:auto;margin:10px 0}.formula math{font-size:clamp(18px,2.2vw,25px);min-width:max-content}.formula small{display:block;color:var(--muted);margin-bottom:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#f0f6f4;border-radius:10px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:clamp(17px,2.6vw,27px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{font-size:13px}.error{color:#a33427;font-size:13px}.legend{display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:5px}footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:950px){.layout{grid-template-columns:1fr}}@media(max-width:620px){main{padding:12px}.plots,.tabs{grid-template-columns:1fr}.tabs{gap:5px}.panel{padding:12px}.steps button{padding:7px 3px;font-size:12px}.metric{padding:7px}.formula{padding:10px}}
+</style></head><body><main><header><a href="./index.html" id="home">← 返回工具箱</a><div class="eyebrow">CALCULUS LAB / 05 · ARC LENGTH</div><h1>定积分的应用 · 平面曲线弧长</h1><p>化曲为直，从有限折线到弧长微分；三种坐标描述，同一个积分思想。</p></header>
+<nav class="tabs"><button data-tab="cart" class="active">01 直角坐标方程<small>y = f(x)</small></button><button data-tab="param">02 参数方程<small>x = φ(t), y = ψ(t)</small></button><button data-tab="polar">03 极坐标方程<small>ρ = ρ(θ)</small></button></nav>
+<div class="layout"><aside class="panel"><h2>实验参数</h2><label for="example">曲线案例</label><select id="example"></select><label id="boundsLabel">积分区间</label><div class="two"><input id="a" type="number" step=".1" aria-label="积分下限"><input id="b" type="number" step=".1" aria-label="积分上限"></div><p class="note" id="domain"></p><p class="error" id="error" role="alert"></p><label for="n">分割数量 n <output id="nv"></output></label><input id="n" type="range" min="2" max="160" value="8"><label for="i">当前微元 i <output id="iv"></output></label><input id="i" type="range" min="1" max="8" value="3"><label for="speed">播放速度 <output id="sv"></output></label><input id="speed" type="range" min=".5" max="2" step=".25" value="1"><label for="direction">曲线遍历方向</label><select id="direction"><option value="forward">参数递增</option><option value="reverse">参数递减</option></select><div class="row" style="margin-top:16px"><button class="primary" id="play">▶ 微元扫描</button><button id="reset">复位</button></div><div class="row" style="margin-top:8px"><button id="double">分割 × 2</button><button id="next">下一微元</button></div><p class="note">点击曲线图上的折线附近可选中微元。积分上下限始终按从小到大排列，改变遍历方向不改变弧长。</p></aside>
+<article class="panel"><div class="tag" id="tag"></div><h2 id="title"></h2><p id="intro"></p><div class="formula" id="equation"></div><div class="steps"><button data-step="0">1 · 观察曲线</button><button data-step="1">2 · 提取微元</button><button data-step="2" class="active">3 · 折线逼近</button></div><div class="formula" id="general"></div>
+<div class="plots"><div class="plot"><h3>01 · 曲线与折线逼近</h3><svg id="curve" viewBox="0 0 480 350" role="img" aria-label="曲线与分割折线"></svg><div class="caption"><i class="legend"></i>橙色：当前弦段 · 青绿实线：原曲线 · 深青折线：弦长近似</div></div><div class="plot"><h3>02 · 弧长微元放大</h3><svg id="element" viewBox="0 0 420 350" role="img" aria-label="弧长微元及直角三角形"></svg><div class="caption" id="elementCaption"></div></div></div>
+<div class="metrics"><div class="metric"><small id="exactLabel">参考弧长</small><strong id="exact">—</strong></div><div class="metric"><small>折线长度 Lₙ</small><strong id="approx">—</strong></div><div class="metric"><small>绝对误差</small><strong id="err">—</strong></div></div>
+<h2>从微元到定积分</h2><div id="derivation"></div><div class="formula" id="specific"></div><div class="formula" id="local"></div><p class="note" id="detail"></p>
+<h2 style="margin-top:20px">弧长密度与积分面积</h2><div class="plot"><svg id="density" viewBox="0 0 720 220" role="img" aria-label="弧长密度与积分面积"></svg><div class="caption">曲线速度（弧长密度）下方的面积等于弧长；橙色为当前参数小区间。</div></div><p class="note" id="sum"></p><div style="border-top:1px solid var(--line);padding-top:12px;margin-top:16px"><h2>思考与验证</h2><p id="question"></p><button id="answerBtn">显示解析</button><p id="answer" hidden></p></div></article></div><footer>微积分交互实验室 · HTML / SVG / MathML · 单文件 · 无外部依赖 · 可离线运行</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),P=Math.PI,T=2*P,fmt=x=>Number.isFinite(x)?Number(x.toPrecision(7)).toString():"—";
+const mi=x=>`<mi>${x}</mi>`,mn=x=>`<mn>${x}</mn>`,mo=x=>`<mo>${x}</mo>`,row=(...x)=>`<mrow>${x.join("")}</mrow>`,par=x=>row(mo("("),x,mo(")")),sq=x=>`<msup>${x}${mn(2)}</msup>`,root=x=>`<msqrt>${x}</msqrt>`,frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`,sub=(a,b)=>`<msub>${a}${b}</msub>`,prime=x=>`<msup>${x}${mo("′")}</msup>`,diff=x=>row('<mi mathvariant="normal">d</mi>',mi(x)),fn=(f,t)=>row(mi(f),par(mi(t))),trig=(f,t)=>row(`<mi mathvariant="normal">${f}</mi>`,t),eq=mo("="),plus=mo("+"),minus=mo("−"),pi=mi("π"),s=mi("s"),x=mi("x"),y=mi("y"),t=mi("t"),th=mi("θ"),rho=mi("ρ");
+const integral=(a,b)=>`<msubsup>${mo("∫")}${a}${b}</msubsup>`,M=(...c)=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${c.join("")}</math>`;
+function box(title,...c){return `<div class="formula"><small>${title}</small>${M(...c)}</div>`}
+const polar=(r,d)=>({p:u=>[r(u)*Math.cos(u),r(u)*Math.sin(u)],v:u=>[d(u)*Math.cos(u)-r(u)*Math.sin(u),d(u)*Math.sin(u)+r(u)*Math.cos(u)],r,d});
+const asinh=Math.asinh;
+const cases={
+cart:[
+{name:"抛物线 y = x²",a:0,b:2,min:-3,max:3,p:u=>[u,u*u],v:u=>[1,2*u],eq:row(y,eq,sq(x)),dens:root(row(mn(1),plus,mn(4),sq(x))),F:u=>u*Math.sqrt(1+4*u*u)/2+asinh(2*u)/4},
+{name:"正弦曲线 y = sin x",a:0,b:P,min:-T,max:T,p:u=>[u,Math.sin(u)],v:u=>[1,Math.cos(u)],eq:row(y,eq,trig("sin",x)),dens:root(row(mn(1),plus,sq(par(trig("cos",x)))))},
+{name:"直线 y = x",a:0,b:2,min:-5,max:5,p:u=>[u,u],v:u=>[1,1],eq:row(y,eq,x),dens:root(mn(2)),F:u=>Math.SQRT2*u},
+{name:"悬链线 y = cosh x",a:-1,b:1,min:-2,max:2,p:u=>[u,Math.cosh(u)],v:u=>[1,Math.sinh(u)],eq:row(y,eq,trig("cosh",x)),dens:trig("cosh",x),F:Math.sinh}
+],
+param:[
+{name:"圆 x=2cos t, y=2sin t",a:0,b:T,min:0,max:T,p:u=>[2*Math.cos(u),2*Math.sin(u)],v:u=>[-2*Math.sin(u),2*Math.cos(u)],eq:row(x,eq,mn(2),trig("cos",t),mo(","),y,eq,mn(2),trig("sin",t)),dens:mn(2),F:u=>2*u},
+{name:"椭圆 x=3cos t, y=2sin t",a:0,b:T,min:0,max:T,p:u=>[3*Math.cos(u),2*Math.sin(u)],v:u=>[-3*Math.sin(u),2*Math.cos(u)],eq:row(x,eq,mn(3),trig("cos",t),mo(","),y,eq,mn(2),trig("sin",t)),dens:root(row(mn(9),sq(par(trig("sin",t))),plus,mn(4),sq(par(trig("cos",t)))))},
+{name:"摆线 x=t−sin t, y=1−cos t",a:0,b:T,min:0,max:T,p:u=>[u-Math.sin(u),1-Math.cos(u)],v:u=>[1-Math.cos(u),Math.sin(u)],eq:row(x,eq,t,minus,trig("sin",t),mo(","),y,eq,mn(1),minus,trig("cos",t)),dens:row(mn(2),trig("sin",par(frac(t,mn(2))))),F:u=>-4*Math.cos(u/2)},
+{name:"抛物线 x=t, y=t²（跨方法验证）",a:0,b:2,min:-3,max:3,p:u=>[u,u*u],v:u=>[1,2*u],eq:row(x,eq,t,mo(","),y,eq,sq(t)),dens:root(row(mn(1),plus,mn(4),sq(t))),F:u=>u*Math.sqrt(1+4*u*u)/2+asinh(2*u)/4}
+],
+polar:[
+{name:"心形线 ρ=1+cos θ",a:0,b:T,min:0,max:T,...polar(u=>1+Math.cos(u),u=>-Math.sin(u)),eq:row(rho,eq,mn(1),plus,trig("cos",th)),dens:root(row(mn(2),plus,mn(2),trig("cos",th)))},
+{name:"阿基米德螺线 ρ=θ/2",a:0,b:T,min:0,max:4*P,...polar(u=>u/2,u=>.5),eq:row(rho,eq,frac(th,mn(2))),dens:frac(root(row(mn(1),plus,sq(th))),mn(2)),F:u=>(u*Math.sqrt(1+u*u)+asinh(u))/4},
+{name:"圆 ρ=2",a:0,b:T,min:0,max:T,...polar(u=>2,u=>0),eq:row(rho,eq,mn(2)),dens:mn(2),F:u=>2*u},
+{name:"玫瑰线 ρ=cos(2θ)",a:0,b:T,min:0,max:T,...polar(u=>Math.cos(2*u),u=>-2*Math.sin(2*u)),eq:row(rho,eq,trig("cos",par(row(mn(2),th)))),dens:root(row(sq(par(trig("cos",par(row(mn(2),th))))),plus,mn(4),sq(par(trig("sin",par(row(mn(2),th)))))))}
+]};
+let tab="cart",step=2,playing=false,raf=0,last=0,hitpoints=[];
+const speed=(e,u)=>Math.hypot(...e.v(u)),dist=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
+function simpson(e,a,b,N=8192){let h=(b-a)/N,v=speed(e,a)+speed(e,b);for(let i=1;i<N;i++)v+=(i%2?4:2)*speed(e,a+i*h);return v*h/3}
+let cache={};
+function state(){let e=cases[tab][+$("example").value],a=$("a").valueAsNumber,b=$("b").valueAsNumber,n=+$("n").value;
+if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||a<e.min-1e-8||b>e.max+1e-8){$("error").textContent="请设置有效区间：下限 < 上限，且在允许范围内。";return null}
+$("error").textContent="";let h=(b-a)/n,i=Math.min(n,+$("i").value),rev=$("direction").value==="reverse",j=rev?n-i:i-1,l=a+j*h,u=l+h,m=(l+u)/2,points=Array.from({length:n+1},(_,i)=>e.p(a+i*h)),sum=points.slice(1).reduce((v,p,i)=>v+dist(points[i],p),0),key=[tab,$("example").value,a,b].join("|");if(cache.key!==key)cache={key,value:e.F?e.F(b)-e.F(a):simpson(e,a,b)};return {e,a,b,n,h,i,j,l,u,m,points,sum,ref:cache.value,rev}}
+const ink="#183b46",teal="#087e83",orange="#d77b40",muted="#627b7d";
+const line=(p,q,c=ink,w=1,d="")=>`<path d="M${p.join(" ")}L${q.join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="'+d+'"':""}/>`;
+const path=(p,c=teal,w=2,fill="none",d="")=>`<path d="${p.map((q,i)=>(i?"L":"M")+q.join(" ")).join(" ")}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${d?'stroke-dasharray="'+d+'"':""}/>`;
+const text=(p,v,c=ink,anchor="middle",size=12)=>`<text x="${p[0]}" y="${p[1]}" fill="${c}" font-size="${size}" text-anchor="${anchor}" font-family="system-ui">${v}</text>`;
+const dot=(p,c=teal,r=3)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}"/>`;
+function sample(e,a,b,N=400){return Array.from({length:N+1},(_,i)=>e.p(a+(b-a)*i/N))}
+function transform(pts,w,h,margin=40){let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),sc=Math.min((w-2*margin)/Math.max(b-a,.001),(h-2*margin)/Math.max(d-c,.001));return {sc,map:p=>[w/2+(p[0]-(a+b)/2)*sc,h/2-(p[1]-(c+d)/2)*sc]}}
+function graph(z){let {e,a,b,points,j,l,u,m,rev}=z,curve=sample(e,a,b),{map,sc}=transform([...curve,[0,0]],480,350,44),O=map([0,0]),g="";
+let unit=10**Math.floor(Math.log10(55/sc));if(unit*sc<22)unit*=2;if(unit*sc<22)unit*=2.5;
+for(let k=Math.ceil(-O[0]/sc/unit);k<=(480-O[0])/sc/unit;k++){let px=O[0]+k*unit*sc;g+=line([px,20],[px,326],"#e1e8e3",.8);if(k&&O[1]>20&&O[1]<322)g+=text([px,Math.min(340,O[1]+15)],fmt(k*unit),muted,"middle",10)}
+for(let k=Math.ceil((O[1]-350)/sc/unit);k<=O[1]/sc/unit;k++){let py=O[1]-k*unit*sc;g+=line([20,py],[460,py],"#e1e8e3",.8);if(k&&O[0]>20&&O[0]<460)g+=text([O[0]-6,py+4],fmt(k*unit),muted,"end",10)}
+g+=line([12,O[1]],[466,O[1]],ink,1.3)+line([O[0],338],[O[0],12],ink,1.3)+text([466,O[1]-7],"x")+text([O[0]+10,17],"y")+text([O[0]-8,O[1]+14],"O",muted);
+if(tab==="polar"){let r=e.r(m),p=map(e.p(m));g+=line(O,p,muted,1.2,"5 4");let angle=m%T;if(angle<0)angle+=T;let radius=Math.min(24,Math.abs(r)*sc*.45),arc=Array.from({length:41},(_,i)=>[O[0]+radius*Math.cos(angle*i/40),O[1]-radius*Math.sin(angle*i/40)]);g+=path(arc,muted,1)+text([O[0]+radius+8,O[1]-9],"θ",muted)}
+g+=path(curve.map(map),teal,2.7);hitpoints=points.map(map);
+if(step===2){g+=path(hitpoints,ink,1.4,"none","4 3");if(z.n<=45)g+=hitpoints.map(p=>dot(p,ink,2)).join("")}
+if(step!==0){let A=map(points[j]),B=map(points[j+1]),C=[B[0],A[1]];g+=path([A,C,B],orange,1.2,"none","4 3")+path([A,B],orange,3.5)+dot(A,orange,4)+dot(B,orange,4);let Q=rev?A:B,P0=rev?B:A;let vx=Q[0]-P0[0],vy=Q[1]-P0[1],L=Math.hypot(vx,vy);if(L>8){let p=[(Q[0]+P0[0])/2,(Q[1]+P0[1])/2];g+=path([[p[0]-7*vx/L+4*vy/L,p[1]-7*vy/L-4*vx/L],p,[p[0]-7*vx/L-4*vy/L,p[1]-7*vy/L+4*vx/L]],orange,1.5)}}
+$("curve").innerHTML=g;
+}
+function element(z){let {e,l,u,m,j,points}=z,A=points[j],B=points[j+1],C=[B[0],A[1]],v=e.v(m),chord=dist(A,B),dx=B[0]-A[0],dy=B[1]-A[1],g="";
+if(step===0){$("element").innerHTML=text([210,155],"Select step 2 to inspect an element",muted)+text([210,181],"观察微元后，比较弦长与弧长",muted);$("elementCaption").textContent="先观察整条曲线，再提取一段微元。";return}
+if(chord<1e-10){$("element").innerHTML=text([210,155],"Chord length = 0",muted)+text([210,181],"端点重合；增加分割数量以观察局部微元。",muted);return}
+let pts=sample(e,l,u,100),{map}=transform([...pts,C],420,280,55),a=map(A),b=map(B),c=map(C);
+g+=path([a,c,b,a],orange,1.5,"#d77b401b","4 3")+path(pts.map(map),teal,3)+line(a,b,orange,2.7)+dot(a,ink,3)+dot(b,ink,3);
+if(Math.abs(a[0]-c[0])>15)g+=text([(a[0]+c[0])/2,c[1]+(b[1]<a[1]?20:-12)],"Δx = "+fmt(dx),orange);
+if(Math.abs(b[1]-c[1])>15)g+=text([c[0]+(a[0]<b[0]?10:-10),(b[1]+c[1])/2],"Δy = "+fmt(dy),orange,a[0]<b[0]?"start":"end",11);
+g+=text([a[0]-8,a[1]-9],"P")+text([b[0]+8,b[1]-9],"Q")+text([210,302],"Chord Δℓ = "+fmt(chord),orange)+text([210,326],"Local arc ≈ "+fmt(speed(e,m)*z.h),teal);
+$("element").innerHTML=g;$("elementCaption").textContent="等比例放大实际弧段。橙色弦长为 √(Δx²+Δy²)，青色弧段为真实曲线。";
+}
+function density(z){let {e,a,b,l,u}=z,vs=Array.from({length:301},(_,i)=>speed(e,a+(b-a)*i/300)),max=Math.max(...vs,.01)*1.12,X=q=>48+(q-a)/(b-a)*640,Y=v=>175-v/max*142,pts=vs.map((v,i)=>[X(a+(b-a)*i/300),Y(v)]),g="";
+for(let i=0;i<=4;i++){g+=line([48,Y(max*i/4)],[688,Y(max*i/4)],"#e1e8e3",.8)+text([41,Y(max*i/4)+4],fmt(max*i/4),muted,"end",10)}
+g+=path([[48,175],...pts,[688,175],[48,175]],"none",0,"#83cbc35e")+path([[X(l),175],...Array.from({length:31},(_,i)=>{let q=l+(u-l)*i/30;return [X(q),Y(speed(e,q))]}),[X(u),175],[X(l),175]],orange,1,"#d77b4077")+path(pts,teal,2)+line([48,175],[700,175])+line([48,175],[48,20])+text([48,15],"Arc length density",muted,"start",11);
+for(let i=0;i<=4;i++)g+=text([X(a+(b-a)*i/4),192],fmt(a+(b-a)*i/4),muted,"middle",10);
+g+=text([700,211],tab==="cart"?"x":tab==="param"?"t":"θ");$("density").innerHTML=g;
+}
+function formulas(z){let {e,a,b,l,u,m,h,j,points,n,ref,sum}=z,varname=tab==="cart"?"x":tab==="param"?"t":"θ",v=mi(varname),d=diff(varname),lo=mi(tab==="cart"?"a":"α"),hi=mi(tab==="cart"?"b":"β"),fprime=fn("f′","x"),phiprime=fn("φ′","t"),psiprime=fn("ψ′","t"),rp=fn("ρ′","θ"),rr=fn("ρ","θ");
+let dens=tab==="cart"?root(row(mn(1),plus,sq(par(fprime)))):tab==="param"?root(row(sq(par(phiprime)),plus,sq(par(psiprime)))):root(row(sq(par(rr)),plus,sq(par(rp))));
+$("equation").innerHTML=M(e.eq);$("general").innerHTML=M(s,eq,integral(lo,hi),dens,d);
+let common=box("① 以弦长近似弧段，利用勾股定理",mi("Δ"),mi("ℓ"),eq,root(row(sq(par(row(mi("Δ"),x))),plus,sq(par(row(mi("Δ"),y)))))),
+proof=tab==="cart"?box("② 直角坐标：dy = f′(x) dx",diff("s"),eq,root(row(sq(par(diff("x"))),plus,sq(par(diff("y"))))),eq,dens,d):
+tab==="param"?box("② 参数方程：将 dx、dy 都用 dt 表示",diff("x"),eq,phiprime,d,mo(","),diff("y"),eq,psiprime,d)+box("③ 代入弧长微分",diff("s"),eq,dens,d):
+box("② 极坐标转化为参数方程",x,eq,rr,trig("cos",th),mo(","),y,eq,rr,trig("sin",th))+box("③ 对 θ 求导",prime(x),eq,rp,trig("cos",th),minus,rr,trig("sin",th))+box("同理",prime(y),eq,rp,trig("sin",th),plus,rr,trig("cos",th))+box("④ 平方相加，交叉项抵消",sq(prime(x)),plus,sq(prime(y)),eq,sq(par(rr)),plus,sq(par(rp)))+box("⑤ 得到极坐标弧长微分",diff("s"),eq,dens,d);
+$("derivation").innerHTML=common+proof;
+$("specific").innerHTML=M(s,eq,integral(mn(fmt(a)),mn(fmt(b))),e.dens,d,mo(e.F?"≈":"≈"),mn(fmt(ref)));
+let A=points[j],B=points[j+1],dx=B[0]-A[0],dy=B[1]-A[1];
+$("local").innerHTML=M(mi("Δ"),mi("ℓ"),eq,root(row(sq(par(mn(fmt(dx)))),plus,sq(par(mn(fmt(dy)))))),mo("≈"),mn(fmt(dist(A,B))));
+$("detail").textContent=`第 ${z.i} 个遍历微元：${varname} ∈ [${fmt(l)}, ${fmt(u)}]，参数宽度 ${fmt(h)}，中点弧长密度 ${fmt(speed(e,m))}。该段中点微分近似 ${fmt(speed(e,m)*h)}。`;
+$("sum").textContent=`折线总长 Lₙ = ${fmt(sum)}；${e.F?"解析积分值":"高精度复合 Simpson 数值参考"} = ${fmt(ref)}。在分割宽度趋于 0 时，折线总长趋于曲线弧长。`;
+}
+const copy={cart:["01 / CARTESIAN","直角坐标方程给出的曲线","沿 x 轴分割，用小弦段逼近曲线。","为什么弧长通常大于横坐标差？","弦长同时包含水平和竖直位移；只有水平直线的弧长等于横坐标差。"],param:["02 / PARAMETRIC","参数方程给出的曲线","参数 t 同时决定 x 和 y；弧长密度是速度向量的模。","倒序遍历同一曲线，弧长会变成负数吗？","不会。弧长是非负量，应将积分上下限从小到大排列。反向遍历只改变运动方向。"],polar:["03 / POLAR","极坐标方程给出的曲线","半径和极角同时变化，将极坐标转为参数方程后即可推导弧长。","为什么极坐标弧长不能直接积分 ρ？","半径变化也会产生位移，因此还要计入 ρ′(θ)。只有半径恒定且非负时，弧长密度才等于 ρ。"]};
+function update(){$("i").max=$("n").value;$("nv").textContent=$("n").value;$("iv").textContent=$("i").value+" / "+$("n").value;$("sv").textContent=$("speed").value+"×";let z=state();if(!z){for(let id of ["exact","approx","err"])$(id).textContent="—";for(let id of ["curve","element","density","specific","local","detail","sum"])$(id).innerHTML="";return}
+$("exactLabel").textContent=z.e.F?"解析弧长":"数值参考弧长";$("exact").textContent=fmt(z.ref);$("approx").textContent=fmt(z.sum);$("err").textContent=fmt(Math.abs(z.ref-z.sum));graph(z);element(z);density(z);formulas(z)}
+function stop(){playing=false;cancelAnimationFrame(raf);$("play").textContent="▶ 微元扫描"}
+function setStep(k){step=k;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===k));update()}
+function defaults(){let e=cases[tab][+$("example").value];$("a").value=e.a;$("b").value=e.b;$("domain").textContent=`允许范围：[${fmt(e.min)}, ${fmt(e.max)}]（角度使用弧度）`;$("i").value=Math.min(3,+$("n").value);update()}
+function switchTab(k){stop();tab=k;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===k));let c=copy[k];["tag","title","intro","question","answer"].forEach((id,i)=>$(id).textContent=c[i]);$("answer").hidden=true;$("answerBtn").textContent="显示解析";$("boundsLabel").textContent=k==="cart"?"积分区间 [a,b]":"参数区间 [α,β]";$("example").replaceChildren(...cases[k].map((e,i)=>new Option(e.name,i)));$("n").value=8;$("direction").value="forward";step=2;document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("active",+b.dataset.step===2));defaults()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{stop();setStep(+b.dataset.step)});
+$("example").onchange=()=>{stop();defaults()};for(let id of ["a","b","n","i","direction"])$(id).oninput=()=>{stop();update()};$("speed").oninput=update;
+$("double").onclick=()=>{stop();$("n").value=Math.min(160,+$("n").value*2);update()};$("next").onclick=()=>{stop();$("i").value=+$("i").value%+$("n").value+1;update()};$("reset").onclick=()=>{$("speed").value=1;switchTab(tab)};
+$("play").onclick=()=>{if(playing){stop();return}if(!state())return;if(step===0)setStep(1);if(+$("i").value>=+$("n").value)$("i").value=1;playing=true;last=performance.now();$("play").textContent="Ⅱ 暂停";function frame(now){if(!playing)return;if(now-last>=550/+$("speed").value){last=now;if(+$("i").value>=+$("n").value){stop();return}$("i").value=+$("i").value+1;update()}raf=requestAnimationFrame(frame)}update();raf=requestAnimationFrame(frame)};
+$("curve").onclick=e=>{let z=state();if(!z||!hitpoints.length)return;let b=$("curve").getBoundingClientRect(),p=[(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*350/b.height],best=Infinity,j=0;for(let i=0;i<z.n;i++){let a=hitpoints[i],b=hitpoints[i+1],v=[b[0]-a[0],b[1]-a[1]],q=Math.max(0,Math.min(1,((p[0]-a[0])*v[0]+(p[1]-a[1])*v[1])/(v[0]**2+v[1]**2||1))),d=dist(p,[a[0]+q*v[0],a[1]+q*v[1]]);if(d<best){best=d;j=i}}stop();$("i").value=z.rev?z.n-j:j+1;if(step===0)setStep(1);else update()};
+$("answerBtn").onclick=()=>{$("answer").hidden=!$("answer").hidden;$("answerBtn").textContent=$("answer").hidden?"显示解析":"收起解析"};
+if(location.protocol==="file:")$("home").hidden=true;switchTab("cart");
+</script></body></html>
